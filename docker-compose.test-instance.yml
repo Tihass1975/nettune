@@ -14,6 +14,9 @@ services:
   webradio-test:
     image: nettune:latest
     container_name: webradio-test
+    # uid/gid wie Haupt-Instanz (1000:100); Host-Ordner muessen entsprechend
+    # von 1000:1000 beschreibbar sein.
+    user: "1000:100"
     restart: unless-stopped
     ports:
       - "8091:8080"
