@@ -3,6 +3,11 @@ services:
     build: .
     image: nettune:latest
     container_name: webradio
+    # Der Container laeuft intern als "node" = uid/gid 1000 (USER node im Dockerfile).
+    # => Die Host-Ordner fuer DB + Aufnahmen muessen von 1000:1000 beschreibbar sein.
+    #    Hat der Benutzer auf dem Host eine andere uid (pruefen mit `id`), entweder
+    #    die Ordner auf 1000:1000 chownen ODER die Container-uid anpassen:
+    # user: "1000:1000"
     restart: unless-stopped
     ports:
       - "8090:8080"   # 8080 ist bei dir durch Open WebUI belegt
