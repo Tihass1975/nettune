@@ -1,0 +1,19 @@
+name: Docker-Image bauen
+
+# Baut das Image bei jedem Push auf main (und manuell ueber "Run workflow").
+# So bleibt sicherheitsrelevant: das Dockerfile baut sauber vom Repo aus.
+# Ein Push nach GitHub Container Registry (ghcr.io) waere spaeter ein
+# zusaetzlicher Schritt - dann koennte Portainer das fertige Image ziehen.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image bauen
+        run: docker build -t webradio:ci .

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <style>
+    .ink { stroke: #f6ebdd; }
+    @media (prefers-color-scheme: light) { .ink { stroke: #241a1c; } }
+  </style>
+  <g fill="none" class="ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M39.1 25.1 L26.9 34.9 M23 44.5 V51.5 M26.9 61.1 L39.1 70.9"/>
+    <path d="M43 28.5 V38 M43 67.5 V58 M29 58 H39.5 M29 38 H39.5"/>
+    <path d="M43 38 L59 48 L43 58 Z" stroke-width="4"/>
+    <circle cx="43" cy="22" r="4.5"/>
+    <circle cx="23" cy="38" r="4.5"/>
+    <circle cx="23" cy="58" r="4.5"/>
+    <circle cx="43" cy="74" r="4.5"/>
+  </g>
+  <path d="M54.6 37.4 A12 12 0 0 1 54.6 58.6 M57.9 31.2 A19 19 0 0 1 57.9 64.8 M61.2 25 A26 26 0 0 1 61.2 71" fill="none" stroke="#f5a623" stroke-width="4" stroke-linecap="round"/>
+</svg>

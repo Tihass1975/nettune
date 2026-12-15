@@ -1,0 +1,1146 @@
+/* ------------------------------------------------------------------ Basis */
+:root {
+  --bg: #0e1116;
+  --bg-soft: #151a22;
+  /* Kartenfarben leiten sich von der Grundfarbe ab → folgen Theme-Änderungen */
+  --bg-card: color-mix(in srgb, var(--bg) 94%, white);
+  --bg-card-hover: color-mix(in srgb, var(--bg) 90%, white);
+  --sidebar-bg: var(--bg-soft); /* von theme.svelte.js auf Sidebar-Farbe gesetzt */
+  --topbar-color: #0e1116; /* von theme.svelte.js gesetzt (Topbar-Farbe) */
+  --player-bg: #151a22;    /* von theme.svelte.js gesetzt (Player-Leiste) */
+  --border: rgba(255, 255, 255, 0.07);
+  --text: #e8ebf0;
+  --text-dim: #98a1b0;
+  --text-faint: #626c7d;
+  --accent: #f5a623;
+  --accent-soft: rgba(245, 166, 35, 0.14);
+  --danger: #e5534b;
+  --ok: #4cc38a;
+  --radius: 14px;
+  --player-h: 84px;
+  --sidebar-w: 264px;
+  /* Theme-steuerbare Variablen (siehe lib/theme.svelte.js) */
+  --glass-blur: 0px;
+  --glass-tint: transparent;
+  --bg-dim: 0;
+  --bg-blur: 0px;
+  --bg-image: none;
+  --bg-image-url: none;
+  --on-accent: #1a1206;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg); /* auf html, damit body::before/::after (Bild-Layer) sichtbar bleiben */
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  font-size: 15px;
+}
+
+#app { height: 100%; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2a3240; border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ------------------------------------------------------------------ Layout */
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: 1fr var(--player-h);
+  grid-template-areas:
+    "sidebar main"
+    "player  player";
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------ Sidebar */
+.sidebar {
+  grid-area: sidebar;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding-bottom: 12px;
+}
+
+/* Logo-Linkskante bündig mit den Nav-Icons (12px Section + 10px Item-Padding) */
+.brand {
+  padding: 20px 18px 14px 22px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.brand-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.brand .name-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.brand .name {
+  font-size: 26px;
+  line-height: 44px; /* gleiche Höhe wie Logo => mittige Flucht */
+}
+.brand .logo {
+  color: var(--text);
+  display: flex;
+}
+.brand small {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--text-faint);
+  letter-spacing: 0.4px;
+}
+
+.nav-section {
+  padding: 10px 12px 4px;
+}
+.nav-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-faint);
+  padding: 8px 8px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--text-dim);
+  text-align: left;
+  transition: background 0.12s, color 0.12s;
+}
+.nav-item:hover { background: var(--bg-card); color: var(--text); }
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.nav-item .count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 10px;
+}
+.tag-chip {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  transition: all 0.12s;
+}
+.tag-chip:hover { border-color: var(--accent); color: var(--accent); }
+.tag-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* Tag-Sektion der Sidebar: Titel mit Stift-Button + eigener Scrollbereich */
+.tag-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tag-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tag-title .pencil {
+  color: var(--text-faint);
+  display: flex;
+  padding: 4px;
+  border-radius: 8px;
+  flex: none;
+}
+.tag-title .pencil:hover { color: var(--accent); background: var(--accent-soft); }
+/* Länder- + Tag-Liste teilen den verbleibenden Platz der Sidebar:
+   die Sidebar selbst scrollt im maximierten Fenster nicht mehr, nur die
+   beiden Listen intern. Leichte Einrückung + feste Scrollspalte pro List. */
+.side-lists {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.side-lists > .nav-section {
+  flex: 1 1 0;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  padding-left: 18px;
+  padding-right: 10px;
+}
+.list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable; /* feste Scrollspalte = eine Zeile pro Fenster */
+}
+
+/* Sidebar-Navigationseintrag mit Stift-Button (z. B. Favoriten-Manager) */
+.nav-row { display: flex; align-items: center; gap: 2px; }
+.nav-row .nav-item { flex: 1; min-width: 0; }
+.nav-row .nav-pencil {
+  color: var(--text-faint);
+  display: flex;
+  padding: 4px;
+  border-radius: 8px;
+  flex: none;
+}
+.nav-row .nav-pencil:hover { color: var(--accent); background: var(--accent-soft); }
+
+/* Kategorie-Filter-Chips auf der Favoriten-Seite */
+.cat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 0 14px;
+}
+.cat-chip {
+  font-size: 12.5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  transition: all 0.12s;
+}
+.cat-chip:hover { border-color: var(--accent); color: var(--accent); }
+.cat-chip.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.cat-chip .cat-n { opacity: 0.6; font-size: 11px; margin-left: 2px; }
+
+/* Now-Playing-Karte in der Sidebar (großes Cover, Text darunter) */
+.np-wrap { position: relative; margin: 0 6px; }
+.np-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.np-card:hover { background: var(--bg-card-hover); }
+.np-backdrop { position: fixed; inset: 0; z-index: 40; }
+.np-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  border-radius: 10px;
+  background: var(--bg-card);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.4);
+  overflow: hidden;
+}
+.np-menu button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.np-menu button:hover { background: var(--bg-card-hover); color: var(--accent); }
+.np-cover {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: 0 1 auto; /* darf mitwachsen/verkleinern, damit die Listen Platz behalten */
+  max-height: 180px;
+  min-height: 0;
+  background: var(--bg-soft);
+}
+.np-section { min-height: 0; }
+.np-text { min-width: 0; padding: 0 2px 2px; }
+.np-line1 {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.np-line2 {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Mobile: Now-Playing-Zeile im Player-Bereich (Cover + Text)
+   (jetzt Button: Klick öffnet die Ohren-Gedichte) */
+.np-mobile { display: none; }
+@media (max-width: 860px) {
+  .np-mobile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    min-width: 0;
+    border: none;
+    background: none;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .np-mobile-cover {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex: none;
+  }
+  .np-mobile-text {
+    font-size: 11.5px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.user-line {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px 2px;
+}
+.user-line .avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 13px;
+  flex: none;
+}
+.user-line .user-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-line .gear {
+  margin-left: auto;
+  color: var(--text-dim);
+  display: flex;
+  padding: 5px;
+  border-radius: 8px;
+  flex: none;
+  transition: color 0.12s, transform 0.2s;
+}
+.user-line .gear:hover { color: var(--accent); transform: rotate(30deg); }
+.user-line .logout {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 8px;
+  font-size: 11.5px;
+  padding: 4px 8px;
+  cursor: pointer;
+  flex: none;
+}
+.user-line .logout:hover { border-color: var(--danger); color: var(--danger); }
+
+.status-line {
+  padding: 16px 18px 2px; /* mehr Luft zwischen Nutzerzeile und Statusinfos */
+  font-size: 12px;
+  color: var(--text-faint);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.status-line + .status-line { padding-top: 4px; }
+.status-line:last-child { padding-bottom: 12px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.status-dot.offline { background: var(--danger); }
+
+/* ------------------------------------------------------------------ Main */
+.main {
+  grid-area: main;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 24px;
+  background: color-mix(in srgb, var(--topbar-color) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.searchbox {
+  flex: 1;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  transition: border-color 0.15s;
+}
+.searchbox:focus-within { border-color: var(--accent); }
+.searchbox svg { color: var(--text-faint); flex-shrink: 0; }
+.searchbox input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 15px;
+}
+.searchbox input::placeholder { color: var(--text-faint); }
+.searchbox .clear { color: var(--text-faint); display: flex; padding: 2px; }
+.searchbox .clear:hover { color: var(--text); }
+
+.offline-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--danger);
+  background: rgba(229, 83, 75, 0.1);
+  border: 1px solid rgba(229, 83, 75, 0.35);
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.content { padding: 20px 24px 40px; }
+
+.view-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 4px 0 18px;
+}
+.view-head h1 {
+  font-size: 22px;
+  margin: 0;
+  /* wie die Badge-Chips auf den Kacheln: dunkle, abgerundete Fläche */
+  background: var(--chip-bg, var(--bg-soft));
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 14px;
+}
+.view-head .sub {
+  color: var(--text-dim);
+  font-size: 13.5px;
+  /* ebenfalls dunkle Chip-Fläche, damit die Zählung über dem Bild lesbar bleibt */
+  background: var(--chip-bg, var(--bg-soft));
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+.view-head .spacer { flex: 1; }
+
+.sort-select {
+  background: var(--chip-bg, var(--bg-card));
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ Sender-Raster */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.station-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  cursor: pointer;
+}
+.station-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(255, 255, 255, 0.14);
+  transform: translateY(-2px);
+}
+.station-card.playing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Favoriten per Drag & Drop sortierbar */
+.station-card.sortable { cursor: grab; }
+.station-card.sortable:active { cursor: grabbing; }
+.station-card.dragging { opacity: 0.35; transform: none; }
+.station-card.dragover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: none;
+}
+
+.station-top { display: flex; gap: 12px; align-items: center; }
+
+.picon {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  /* etwas helleres, einheitliches Chip-Feld, damit runde und rechteckige
+     Logos wie abgerundete Kacheln wirken */
+  background: color-mix(in srgb, var(--bg-soft) 86%, white 14%);
+  border: 1px solid color-mix(in srgb, var(--border) 45%, white 25%);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.station-name {
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.station-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  margin-top: 3px;
+}
+
+/* Länderflaggen als SVG (Emoji-Flags rendern auf Windows/Chrome nicht) */
+.flag {
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  object-fit: cover;
+  flex: none;
+  vertical-align: -2px;
+}
+
+.badges { display: flex; gap: 5px; flex-wrap: wrap; min-width: 0; }
+.badge {
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--chip-bg, var(--bg-soft));
+  border: 1px solid var(--border);
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  /* lange Tag-Strings dürfen die Kachel nicht sprengen */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fav-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--text-faint);
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  transition: color 0.12s, background 0.12s;
+}
+.fav-btn:hover { color: var(--accent); background: var(--bg-soft); }
+.fav-btn.on { color: var(--accent); }
+.fav-btn.on svg path { fill: var(--accent); }
+
+.play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 22, 0.55);
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.station-card:hover .play-overlay { opacity: 1; }
+.play-overlay .circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #14181f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 3px;
+}
+
+/* ------------------------------------------------------------------ Zustand & Listen */
+.empty {
+  text-align: center;
+  color: var(--text-faint);
+  padding: 70px 20px;
+}
+.empty .big { font-size: 40px; margin-bottom: 10px; }
+.empty h3 { color: var(--text-dim); margin: 0 0 6px; }
+
+.spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  margin: 60px auto;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.load-sentinel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 70px;
+}
+.load-sentinel .spinner { margin: 20px auto; }
+
+.history-list { display: flex; flex-direction: column; gap: 8px; max-width: 720px; }
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.history-row:hover { background: var(--bg-card-hover); }
+.history-row .picon { width: 42px; height: 42px; border-radius: 10px; }
+.history-row .plays { margin-left: auto; font-size: 12.5px; color: var(--text-faint); white-space: nowrap; }
+
+.btn-ghost {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-size: 13px;
+  color: var(--text-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.12s;
+}
+.btn-ghost:hover { color: var(--danger); border-color: var(--danger); }
+
+/* ------------------------------------------------------------------ Player-Leiste */
+.player {
+  grid-area: player;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  background: var(--player-bg);
+  border-top: 1px solid var(--border);
+}
+
+.player .picon { width: 54px; height: 54px; }
+
+.player-info { min-width: 0; flex: 1; }
+.player-info .name {
+  font-weight: 600;
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-info .meta {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 2px;
+}
+.player-info .error { color: var(--danger); font-size: 12.5px; margin-top: 2px; }
+
+.player-info .nowplaying {
+  font-size: 13px;
+  color: var(--accent);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60vw;
+}
+
+.player-controls { display: flex; align-items: center; gap: 10px; }
+
+.btn-play {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #14181f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s;
+}
+.btn-play:hover { transform: scale(1.06); }
+.btn-play:disabled { background: var(--bg-card); color: var(--text-faint); cursor: default; }
+
+.icon-btn {
+  color: var(--text-dim);
+  padding: 8px;
+  border-radius: 8px;
+  display: flex;
+}
+.icon-btn:hover { color: var(--text); background: var(--bg-card); }
+
+.vol-wrap { display: flex; align-items: center; gap: 8px; }
+.vol-btn { padding: 10px; }
+/* Lautstärke-Slider mit gefülltem Farbbalken (--vol wird per Inline-Style
+   von PlayerBar mitgeschrieben) – stummgeschaltet in grau. */
+input[type="range"].vol {
+  -webkit-appearance: none;
+  width: 150px;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--vol, 100%),
+    #2a3240 var(--vol, 100%)
+  );
+  outline: none;
+}
+input[type="range"].vol::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+input[type="range"].vol.muted {
+  background: linear-gradient(
+    to right,
+    var(--text-faint) var(--vol, 100%),
+    #2a3240 var(--vol, 100%)
+  );
+}
+input[type="range"].vol.muted::-webkit-slider-thumb {
+  background: var(--text-faint);
+}
+
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.bars span {
+  width: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  animation: bounce 1s ease-in-out infinite;
+}
+.bars span:nth-child(1) { height: 6px; animation-delay: 0s; }
+.bars span:nth-child(2) { height: 12px; animation-delay: 0.2s; }
+.bars span:nth-child(3) { height: 8px; animation-delay: 0.4s; }
+@keyframes bounce {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1); }
+}
+
+/* ------------------------------------------------------------------ Mobil */
+/* Alle Mobil-Regeln wirken ausschließlich unterhalb 860px – die Desktop-
+   Darstellung bleibt dadurch unverändert. */
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto var(--player-h);
+    grid-template-areas:
+      "main"
+      "nav"
+      "player";
+  }
+  .sidebar { display: none; }
+  /* Player-Bar darf schrumpfen statt die Seite aufzuweiten (Overflow-Fix) */
+  .main, .player { min-width: 0; }
+  /* Player-Leiste mobil entschacken: Lautstärke über die Seitentasten des
+     Smartphones, Time-Shift-Knopf und Track-Zeile entfallen – so bleibt
+     dem Sender-Info-Block genug Platz und nichts bricht um. */
+  .player { gap: 10px; padding: 0 12px; }
+  .player .picon { width: 44px; height: 44px; }
+  .vol-wrap { display: none; }
+  .ts-toggle { display: none; }
+  .player-info .nowplaying { display: none; }
+  .player-info .meta { white-space: nowrap; overflow: hidden; }
+  .player-info .meta > span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar { padding: 12px 14px; gap: 10px; }
+  .content { padding: 14px 14px 30px; }
+  /* Die Sender-Zähl-Chip brieff auf schmalen Screens um; entfällt mobil */
+  .view-head .sub { display: none; }
+  .view-head h1 { font-size: 19px; }
+
+  /* Untere Navigationsleiste (ersetzt die Sidebar) */
+  .mobile-nav {
+    grid-area: nav;
+    display: flex;
+    background: var(--sidebar-bg);
+    border-top: 1px solid var(--border);
+    padding: 4px 6px;
+  }
+  .mnav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 7px 2px 6px;
+    border: none;
+    background: none;
+    border-radius: 10px;
+    color: var(--text-dim);
+    font-size: 10.5px;
+    letter-spacing: 0.2px;
+    position: relative;
+    cursor: pointer;
+  }
+  .mnav-item.active { color: var(--accent); }
+  .mnav-badge {
+    position: absolute;
+    top: 1px;
+    right: 6px;
+    background: var(--accent);
+    color: #14181f;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+  }
+}
+/* ------------------------------------------------------------------ Hintergrundbild */
+/* Zwei fixe Layer hinter dem Inhalt: Bild + Abdunkelung (Theme-gesteuert). */
+body.bg-set::before {
+  content: "";
+  position: fixed;
+  inset: -24px; /* überzeichnet die unscharfen Ränder */
+  background-image: var(--bg-image);
+  background-size: cover;
+  background-position: center;
+  filter: blur(var(--bg-blur));
+  z-index: -2;
+  pointer-events: none;
+}
+body.bg-set::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, var(--bg-dim));
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ Glas-Effekte */
+/* Wenn aktiv: Kacheln und Suchleiste werden halbtransparent mit Unschärfe;
+   die Player-Leiste nutzt ihre eigene Farbe (halbtransparent via --player-bg). */
+body.glass-on .station-card,
+body.glass-on .searchbox,
+body.glass-on .rec-tile {
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+/* Mit Hintergrundbild: Titel + Trefferzahl als dunkles Banner wie die Kacheln,
+   damit die Info auch über dem Bild lesbar bleibt. */
+body.bg-set .view-head {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+body.bg-set.glass-on .view-head {
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+body.glass-on .player {
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border-top-color: var(--border);
+}
+
+/* ------------------------------------------------------------------ Sleep-Timer / Time-Shift / Aufnahme */
+.sleep-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.proxy-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  background: rgba(217, 164, 65, 0.12);
+  color: #d9a441;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ts-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+input[type="range"].ts-slider {
+  width: 110px;
+  accent-color: var(--accent);
+}
+/* Spul-Schieber für Aufnahme-Wiedergabe in der Player-Leiste */
+.rec-seek-label {
+  font-size: 14px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* Als eigenes Element zwischen Sender-Info und Controls: füllt die Mitte
+   der Player-Leiste, Slider dehnt sich auf die verfügbare Breite aus.
+   Im rec-Mode wächst die Sender-Info nicht mehr mit – so steht der Schieber
+   mit demselben Abstand direkt am Senderamen wie rechts an der Lautstärke. */
+.player.rec-mode .player-info { flex: 0 1 auto; }
+.rec-seek { flex: 1; min-width: 0; }
+.rec-seek .ts-slider { width: auto; flex: 1; min-width: 60px; }
+.ts-live {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  border-radius: 6px;
+  padding: 3px 7px;
+  cursor: pointer;
+}
+.ts-live.on {
+  color: #fff;
+  background: var(--danger, #e5484d);
+  border-color: var(--danger, #e5484d);
+}
+.ts-hint { color: var(--text-faint); font-size: 12px; }
+.icon-btn.on { color: var(--accent); }
+
+/* Aufnahmeknopf: größer, rund, rot; laufende Aufnahme pulsiert + REC-Chip */
+.rec-btn {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--danger, #e5484d);
+  color: var(--danger, #e5484d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rec-btn:hover { background: rgba(229, 72, 77, 0.14); color: var(--danger, #e5484d); }
+.rec-btn.recording {
+  background: var(--danger, #e5484d);
+  color: #fff;
+  animation: rec-pulse 1.2s ease-in-out infinite;
+}
+.rec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger, #e5484d);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger, #e5484d);
+  animation: rec-pulse 1.2s ease-in-out infinite;
+}
+@keyframes rec-pulse { 50% { opacity: 0.45; } }
+
+/* Picon-Platzhalter in der Player-Leiste, solange eine Aufnahme läuft */
+.rec-picon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--danger, #e5484d);
+  background: rgba(229, 72, 77, 0.12);
+  border: 1px solid rgba(229, 72, 77, 0.35);
+}
+@media (max-width: 720px) {
+  .ts-slider { display: none; }
+}
+
+/* ---------------------------------------------------------- Aufnahmen-View */
+/* Kachel-Raster wie bei den Sendern; jede Kachel zeigt Senderlogo,
+   Name, Datum (ohne Uhrzeit), Länge und Dateigröße. */
+.rec-view {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+.rec-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 0;
+}
+.rec-tile.active { border-color: var(--accent); }
+.rec-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rec-picon-img {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--bg-soft);
+}
+.rec-play {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.rec-play:hover { color: var(--accent); border-color: var(--accent); }
+.rec-play.playing { background: var(--accent); border-color: var(--accent); color: #14181f; }
+.rec-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 12px;
+  color: #fff;
+}
+.rec-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: auto; }
+/* Rest-Zeit-Countdown links neben dem Play-Button (nur bei laufender Wiedergabe). */
+.rec-count {
+  align-self: center;
+  margin-right: 10px; /* größerer Abstand zum Play-Button */
+  font-size: 12px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+/* Mit Glas-Effekt: Play-Button wie die anderen Kachel-Buttons ohne dunkle Fläche. */
+body.glass-on .rec-play:not(.playing) { background: transparent; }
+.rec-running { color: var(--danger, #e5484d); }
+.rec-act {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.rec-act:hover { color: var(--accent); border-color: var(--accent); }
+.rec-act.danger:hover { color: var(--danger, #e5484d); border-color: var(--danger, #e5484d); }

@@ -1,0 +1,17 @@
+# Abhängigkeiten und Build-Artefakte (werden im Docker-Build erzeugt)
+node_modules/
+web/dist/
+
+# Laufzeit-Daten: Aufnahmen liegen auf dem Host (~/nettune/aufnahmen),
+# das Verzeichnis wird von Docker beim ersten Start automatisch angelegt.
+recordings/
+
+# Generierte Zertifikate gehören nicht ins Repo (make-certs.sh erzeugt sie lokal)
+certs/*.pem
+certs/*.key
+certs/*.crt
+certs/*.srl
+
+# Sonstiges
+*.log
+.DS_Store

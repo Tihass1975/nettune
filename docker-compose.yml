@@ -1,0 +1,30 @@
+services:
+  webradio:
+    build: .
+    image: webradio:latest
+    container_name: webradio
+    restart: unless-stopped
+    ports:
+      - "8090:8080"   # 8080 ist bei dir durch Open WebUI belegt
+    volumes:
+      # Datenbank + Aufnahmen als Host-Ordner (statt Docker-Volume), damit sie
+      # sichtbar und sicherbar auf dem Rechner liegen:
+      - ~/nettune/datenbank:/data             # hier liegt webradio.db
+      - ~/nettune/aufnahmen:/data/recordings  # Aufnahmen (verschachtelter Mount)
+      # Aufnahmen hierher (Host-Ordner neben dieser Datei), sofern im UI als Pfad "/recordings" eingestellt
+      - ./recordings:/recordings
+      # HTTPS optional: Zertifikate aus certs/make-certs.sh; ohne Dateien läuft HTTP
+      - ./certs:/certs:ro
+    environment:
+      # Basis-URL der radio-browser.info API (all. = DNS-Round-Robin über Mirrors)
+      - RADIO_BROWSER_API=https://all.api.radio-browser.info
+      # User-Agent verlangt von radio-browser.info – bitte anpassen, wenn gewünscht
+      - USER_AGENT=nettune-docker/0.1.0 (self-hosted LAN radio player)
+      # Picon-Cache-Grenze (Anzahl Logos)
+      - MAX_PICONS=5000
+      # Kompletter Sender-Sync alle 168 Stunden (7 Tage); 0 = deaktivieren
+      - FULL_SYNC_HOURS=168
+    # Optional: auf Port 80 für bloßen LAN-Zugriff
+    # ports:
+    #   - "80:8080"
+
