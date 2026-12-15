@@ -16,4 +16,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Image bauen
-        run: docker build -t webradio:ci .
+        run: docker build -t nettune:ci .

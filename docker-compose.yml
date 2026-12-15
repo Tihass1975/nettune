@@ -1,7 +1,7 @@
 services:
   webradio:
     build: .
-    image: webradio:latest
+    image: nettune:latest
     container_name: webradio
     restart: unless-stopped
     ports:

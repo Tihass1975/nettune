@@ -4,7 +4,7 @@
 #                -> dieses YAML einfuegen -> "Deploy the stack".
 #
 # Die Instanz laeuft auf http://<rechner>:8091  (LAN-IP wie Haupt-Instanz, nur Port anders).
-# Das Image "webradio:latest" ist auf dem Rechner bereits gebaut (gleiche Image-Quelle
+# Das Image "nettune:latest" ist auf dem Rechner bereits gebaut (gleiche Image-Quelle
 # wie die Haupt-Instanz); ein Build in Portainer ist nicht noetig.
 # Daten liegen separat von der Haupt-Instanz in ~/nettune-test, damit nichts
 # ineinandergreift. Nach einem rebuild des Haupt-Images die Test-Instanz in
@@ -12,7 +12,7 @@
 # aktuelle Image uebernimmt.
 services:
   webradio-test:
-    image: webradio:latest
+    image: nettune:latest
     container_name: webradio-test
     restart: unless-stopped
     ports:
