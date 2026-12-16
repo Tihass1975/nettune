@@ -109,7 +109,10 @@ export async function ping() {
   try {
     await apiFetch("/json/stats");
     return true;
-  } catch {
+  } catch (err) {
+    // Fehler protokollieren: der eigentliche Grund (429/Timeout/DNS) steht
+    // dann im docker-Log und lässt sich einordnen statt zu raten.
+    console.warn(`[nettune] radio-browser-Ping fehlgeschlagen: ${err.message || err}`);
     return false;
   }
 }
