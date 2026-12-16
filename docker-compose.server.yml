@@ -1,0 +1,28 @@
+# NetTune fuer den Homeserver / Portainer-Stack.
+#
+# In Portainer:  Stacks -> "Add stack" -> dieses YAML einfuegen -> deployen.
+# Das Image wird von ghcr.io gezogen (public), ein Build auf dem Server ist
+# nicht noetig. Nach einem Push auf main baut GitHub automatisch ein neues
+# Image; in Portainer dann "Pull and redeploy" (oder Stack neu deployen).
+#
+# Die Pfade unten an die Server-Ordner anpassen und vor dem ersten Start
+# mit `chown -R 1000:100` versehen (der Container laeuft als 1000:100).
+
+services:
+  webradio:
+    image: ghcr.io/tihass1975/nettune:latest
+    container_name: webradio
+    user: "1000:100"
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    volumes:
+      # Datenbank (hier liegt webradio.db)
+      - /srv/dev-disk-by-uuid-70ab5780-c50a-4f11-8da3-253d9b43d0b2/docker/nettune/datenbank:/data
+      # Aufnahmen (verschachtelter Mount in /data/recordings)
+      - /srv/dev-disk-by-uuid-bdfc101a-3a86-4936-8376-aaa6342121cb/files/aufnahmen:/data/recordings
+    environment:
+      - RADIO_BROWSER_API=https://all.api.radio-browser.info
+      - USER_AGENT=nettune-docker/0.1.0 (self-hosted LAN radio player)
+      - MAX_PICONS=5000
+      - FULL_SYNC_HOURS=168

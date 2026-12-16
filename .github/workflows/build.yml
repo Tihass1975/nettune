@@ -1,19 +1,26 @@
-name: Docker-Image bauen
+name: Docker-Image bauen und veroeffentlichen
 
-# Baut das Image bei jedem Push auf main (und manuell ueber "Run workflow").
-# So bleibt sicherheitsrelevant: das Dockerfile baut sauber vom Repo aus.
-# Ein Push nach GitHub Container Registry (ghcr.io) waere spaeter ein
-# zusaetzlicher Schritt - dann koennte Portainer das fertige Image ziehen.
+# Baut das Image bei jedem Push auf main (und manuell ueber "Run workflow")
+# und pusht es nach GitHub Container Registry (ghcr.io). Der Portainer-Stack
+# auf dem Homeserver zieht dieses Image — kein Build auf dem Server noetig.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Image bauen
-        run: docker build -t nettune:ci .
+      - name: Bei GHCR anmelden
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Image bauen und pushen
+        run: |
+          docker build -t ghcr.io/tihass1975/nettune:latest .
+          docker push ghcr.io/tihass1975/nettune:latest
