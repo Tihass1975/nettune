@@ -22,5 +22,7 @@ jobs:
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Image bauen und pushen
         run: |
-          docker build -t ghcr.io/tihass1975/nettune:latest .
+          # --provenance=false: keine buildx-Attestation/Manifest-List,
+          # GHCR lehnt diese bei Pushes mit GITHUB_TOKEN teils ab.
+          docker build --provenance=false -t ghcr.io/tihass1975/nettune:latest .
           docker push ghcr.io/tihass1975/nettune:latest
