@@ -2,7 +2,7 @@
 
 Ein selbst gehosteter Internet-Radio-Player als Docker-Container.
 Datenbasis: [radio-browser.info](https://www.radio-browser.info) – eine kostenlose,
-community-getriebene Sender-Datenbank mit über 30.000 Sendern weltweit.
+community-getriebene Sender-Datenbank mit über 60.000 Sendern weltweit.
 
 ## Konzept
 
