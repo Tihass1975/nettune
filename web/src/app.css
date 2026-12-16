@@ -61,11 +61,12 @@ button {
 /* ------------------------------------------------------------------ Layout */
 .layout {
   display: grid;
-  grid-template-columns: var(--sidebar-w) 1fr;
+  /* links: Navigation + Jetzt läuft, rechts: Länder/Tag-Filter (gleiche Breite) */
+  grid-template-columns: var(--sidebar-w) 1fr var(--sidebar-w);
   grid-template-rows: 1fr var(--player-h);
   grid-template-areas:
-    "sidebar main"
-    "player  player";
+    "sidebar main rside"
+    "player  player player";
   height: 100%;
 }
 
@@ -79,6 +80,23 @@ button {
   overflow-y: auto;
   padding-bottom: 12px;
 }
+
+/* Rechte Sidebar (Länder/Tag-Filter): gleiche Breite, gespiegelt links/Rechts
+   gerahmt; die beiden Listen scrollen intern (.side-lists/.list-scroll). */
+.rside {
+  grid-area: rside;
+  background: var(--sidebar-bg);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding-top: 10px;
+}
+.rside .side-lists { padding-right: 10px; }
+.rside .side-lists > .nav-section { padding-left: 10px; }
+
+
 
 /* Logo-Linkskante bündig mit den Nav-Icons (12px Section + 10px Item-Padding) */
 .brand {
@@ -472,6 +490,7 @@ button {
 .view-head {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 12px;
   margin: 4px 0 18px;
 }
@@ -833,7 +852,7 @@ input[type="range"].vol.muted::-webkit-slider-thumb {
       "nav"
       "player";
   }
-  .sidebar { display: none; }
+  .sidebar, .rside { display: none; }
   /* Player-Bar darf schrumpfen statt die Seite aufzuweiten (Overflow-Fix) */
   .main, .player { min-width: 0; }
   /* Player-Leiste mobil entschacken: Lautstärke über die Seitentasten des
@@ -855,6 +874,9 @@ input[type="range"].vol.muted::-webkit-slider-thumb {
   /* Die Sender-Zähl-Chip brieff auf schmalen Screens um; entfällt mobil */
   .view-head .sub { display: none; }
   .view-head h1 { font-size: 19px; }
+  /* Codec-/Bitrate-Filter auf dem Smartphone weglassen: die Zeile passt so
+     ohne horizontalen Scrollbalken (Sortierung bleibt verfügbar). */
+  .view-head .opt-filter { display: none; }
 
   /* Untere Navigationsleiste (ersetzt die Sidebar) */
   .mobile-nav {

@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import Sidebar from "./components/Sidebar.svelte";
+  import RightSidebar from "./components/RightSidebar.svelte";
   import MobileNav from "./components/MobileNav.svelte";
   import PlayerBar from "./components/PlayerBar.svelte";
   import { mobile } from "./lib/mobile.svelte.js";
@@ -516,21 +517,13 @@
 <div class="layout">
   <Sidebar
     {view}
-    {selCountry}
-    {selTag}
     favCount={favUuids.size}
     recCount={recordings.length}
-    {countries}
-    tags={sidebarTagNames}
-    tagListName={sidebarTagName}
     {status}
     username={me.username}
     {onNav}
-    {onCountry}
-    {onTag}
     {onLogout}
     onOpenSettings={() => { settingsOpen = true; }}
-    onOpenTagManager={() => { tagManagerOpen = true; }}
     onOpenFavManager={() => { favManagerOpen = true; }}
     onOpenNpHistory={() => { npHistoryOpen = true; }}
   />
@@ -588,7 +581,7 @@
         {/if}
 
         {#if view.name === "home"}
-          <select class="sort-select" bind:value={codecFilter} onchange={loadStations}>
+          <select class="sort-select opt-filter" bind:value={codecFilter} onchange={loadStations}>
             <option value="">{t("filter.allCodecs")}</option>
             <option value="MP3">MP3</option>
             <option value="AAC">AAC</option>
@@ -597,7 +590,7 @@
             <option value="Opus">Opus</option>
             <option value="FLAC">FLAC</option>
           </select>
-          <select class="sort-select" bind:value={bitrateFilter} onchange={loadStations}>
+          <select class="sort-select opt-filter" bind:value={bitrateFilter} onchange={loadStations}>
             <option value="">{t("filter.allBitrates")}</option>
             <option value="32">32 kbps+</option>
             <option value="64">64 kbps+</option>
@@ -741,6 +734,17 @@
       {/if}
     </div>
   </main>
+
+  <RightSidebar
+    {selCountry}
+    {selTag}
+    {countries}
+    tags={sidebarTagNames}
+    tagListName={sidebarTagName}
+    {onCountry}
+    {onTag}
+    onOpenTagManager={() => { tagManagerOpen = true; }}
+  />
 
   {#if mobile.isMobile}
     <MobileNav

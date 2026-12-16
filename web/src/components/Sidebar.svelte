@@ -1,34 +1,24 @@
 <script>
   import Icons from "./Icons.svelte";
   import BrandLogo from "./BrandLogo.svelte";
-  import { flagUrl } from "../lib/api.js";
   import { t, locale, fmtNum } from "../lib/i18n.svelte.js";
   import { player } from "../lib/player.svelte.js";
   import { np } from "../lib/nowplaying.svelte.js";
 
+  // Linke Sidebar: Navigation, „Jetzt läuft" und Nutzer-/Statuszeile.
+  // Länder- und Tag-Filter liegen in der rechten Sidebar (RightSidebar.svelte).
   let {
     view,
-    selCountry = null,
-    selTag = null,
     favCount,
     recCount = 0,
-    countries,
-    tags,
-    tagListName = null,
     status,
     username,
     onNav,
-    onCountry,
-    onTag,
     onLogout,
     onOpenSettings,
-    onOpenTagManager,
     onOpenFavManager,
     onOpenNpHistory,
   } = $props();
-
-  const activeCountry = $derived(selCountry ? selCountry.code : null);
-  const activeTag = $derived(selTag);
 
   // Now-Playing-Bereich: Cover (Sonst Senderlogo), Titel/Interpret bzw. Sendername
   const station = $derived(player.station);
@@ -116,55 +106,6 @@
       <Icons name="record" size={18} /> {t("nav.recordings")}
       {#if recCount > 0}<span class="count">{recCount}</span>{/if}
     </button>
-  </div>
-
-  <div class="side-lists">
-  {#if countries.length}
-    <div class="nav-section">
-      <div class="nav-title">{t("nav.countries")}</div>
-      <div class="list-scroll">
-        {#each countries as c (c.iso_3166_1 || c.name)}
-          <button
-            class="nav-item"
-            class:active={activeCountry === c.iso_3166_1}
-            onclick={() => onCountry(c)}
-          >
-            <span style="width:22px;text-align:center">
-              {#if flagUrl(c.iso_3166_1)}
-                <img class="flag" src={flagUrl(c.iso_3166_1)} alt="" loading="lazy" onerror={(e) => (e.currentTarget.style.display = "none")} />
-              {/if}
-            </span>
-            {c.name}
-            <span class="count">{fmtNum(c.stationcount)}</span>
-          </button>
-        {/each}
-      </div>
-    </div>
-  {/if}
-
-  {#if tags.length || tagListName}
-    <div class="nav-section">
-      <div class="nav-title tag-title">
-        <span class="tag-title-text">{tagListName || t("nav.popularTags")}</span>
-        <button
-          class="pencil"
-          onclick={onOpenTagManager}
-          title={t("tagManager.manage")}
-        ><Icons name="pencil" size={14} /></button>
-      </div>
-      <div class="list-scroll">
-        <div class="tag-cloud">
-          {#each tags as tagName (tagName)}
-            <button
-              class="tag-chip"
-              class:active={activeTag === tagName}
-              onclick={() => onTag(tagName)}
-            >{tagName}</button>
-          {/each}
-        </div>
-      </div>
-    </div>
-  {/if}
   </div>
 
   {#if station && !isRec}
