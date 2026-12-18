@@ -205,18 +205,6 @@ cd web && npm install && npm run dev
 
 The image is published automatically to GHCR on every push to `main`.
 
-## Roadmap
-
-- [x] Sleep timer
-- [x] Drag & drop sorting of favorites
-- [x] Transcode proxy (ffmpeg) for problematic formats
-- [x] PWA (installable app)
-- [x] Multiple users / profiles
-- [x] Recordings / time-shift
-- [x] Now-playing metadata & history
-- [ ] Chromecast / Sonos support
-- [ ] Station notes / renaming of favorites
-
 ## Credits & license
 
 Station data © the [radio-browser.info](https://www.radio-browser.info) community.

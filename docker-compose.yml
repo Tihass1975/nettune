@@ -3,34 +3,35 @@ services:
     build: .
     image: nettune:latest
     container_name: webradio
-    # Laeuft als uid/gid 1000:100 — entspricht dem PUID=1000/PGID=100-Schema
-    # ueblicher linuxserver-Images. Dieses Image wertet PUID/PGID nicht selbst
-    # aus; die uid wird deshalb direkt hier gesetzt. Die Host-Ordner fuer DB +
-    # Aufnahmen muessen von 1000:1000 beschreibbar sein.
+    # Runs as uid/gid 1000:100 — follows the PUID=1000/PGID=100 scheme
+    # used by common linuxserver images. This image does not evaluate
+    # PUID/PGID itself; the uid is therefore set directly here. The host
+    # folders for the database and recordings must be writable by 1000:1000.
     user: "1000:100"
     restart: unless-stopped
     ports:
-      - "8090:8080"   # 8080 ist bei dir durch Open WebUI belegt
+      - "8090:8080"   # 8080 is taken by Open WebUI on this host
     volumes:
-      # Datenbank + Aufnahmen als Host-Ordner (statt Docker-Volume), damit sie
-      # sichtbar und sicherbar auf dem Rechner liegen:
-      - ~/nettune/datenbank:/data             # hier liegt webradio.db
-      - ~/nettune/aufnahmen:/data/recordings  # Aufnahmen (verschachtelter Mount)
-      # Aufnahmen hierher (Host-Ordner neben dieser Datei), sofern im UI als Pfad "/recordings" eingestellt
+      # Database + recordings as host folders (instead of a Docker volume),
+      # so they stay visible and easy to back up on the machine:
+      - ~/nettune/datenbank:/data             # webradio.db lives here
+      - ~/nettune/aufnahmen:/data/recordings  # recordings (nested mount)
+      # Recordings go here (host folder next to this file), if the UI is
+      # configured with the path "/recordings"
       - ./recordings:/recordings
-      # HTTPS optional: Zertifikate aus certs/make-certs.sh; ohne Dateien läuft HTTP
+      # Optional HTTPS: certificates from certs/make-certs.sh; without the
+      # files the server simply runs HTTP
       - ./certs:/certs:ro
     environment:
-      # Bevorzugter Knoten der radio-browser.info API; weitere Mirrors (de1,
-      # de2, fi1) dienen automatisch als Fallback, falls dieser ausfällt.
+      # Preferred radio-browser.info API node; other mirrors (de1, de2, fi1)
+      # serve as automatic fallback if this one is down.
       - RADIO_BROWSER_API=https://all.api.radio-browser.info
-      # User-Agent verlangt von radio-browser.info – bitte anpassen, wenn gewünscht
+      # User agent required by radio-browser.info — please adjust if desired
       - USER_AGENT=nettune-docker/0.1.0 (self-hosted LAN radio player)
-      # Picon-Cache-Grenze (Anzahl Logos)
+      # Picon cache limit (number of logos)
       - MAX_PICONS=5000
-      # Kompletter Sender-Sync alle 168 Stunden (7 Tage); 0 = deaktivieren
+      # Full station sync every 168 hours (7 days); 0 = disable
       - FULL_SYNC_HOURS=168
-    # Optional: auf Port 80 für bloßen LAN-Zugriff
+    # Optional: port 80 for plain LAN access
     # ports:
     #   - "80:8080"
-
