@@ -1,199 +1,225 @@
-# NetTune
+# 📻 NetTune
 
-Ein selbst gehosteter Internet-Radio-Player als Docker-Container.
-Datenbasis: [radio-browser.info](https://www.radio-browser.info) – eine kostenlose,
-community-getriebene Sender-Datenbank mit über 60.000 Sendern weltweit.
+**Self-hosted internet radio player** in a single Docker container.
+Station data comes from [radio-browser.info](https://www.radio-browser.info) — a free,
+community-driven station database with 60,000+ stations worldwide.
 
-## Konzept
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Docker Image](https://img.shields.io/badge/image-ghcr.io%2Ftihass1975%2Fnettune-2496ED?logo=docker&logoColor=white)
+![Station Data](https://img.shields.io/badge/stations-radio--browser.info-informational)
+![UI Languages](https://img.shields.io/badge/UI%20languages-24-blue)
+
+> 🖼 **Presentation & screenshot gallery:** <https://tihass1975.github.io/nettune/>
+> 🚀 **How to install (Linux · Windows · macOS):** [`docs/INSTALL.md`](docs/INSTALL.md)
+
+![NetTune Discover view](docs/screenshots/discover-1.png)
+
+---
+
+## What is NetTune?
+
+NetTune turns any machine with Docker — a NAS, a home server, a Raspberry Pi, a
+laptop — into a personal internet-radio hub for the whole family:
+
+- **Open it in a browser**, discover stations from 60,000+ entries, save favorites,
+  and listen through a polished, dark player UI.
+- **Accounts per person**: favorites, history, recordings and design preferences
+  are stored server-side, per user.
+- **Resilient by design**: if radio-browser.info is unreachable, the app keeps
+  working from its local station cache; station logos are cached locally too.
+- **More than a player**: sleep timer, a rolling time-shift buffer, server-side
+  recordings (MP3), automatic transcode proxy for tricky streams, now-playing
+  metadata from the stream itself.
+
+Everything runs in **one container**; all state lives in **one SQLite database**
+inside a Docker volume. Backup = copy the volume.
+
+## How it is built
 
 ```
-┌──────────────────────── Docker-Container ────────────────────────┐
-│                                                                  │
-│  Browser (Chrome/Firefox/…)  ←→  Node.js-Server (Port 8080)      │
-│                                   │                              │
-│                    ┌──────────────┼──────────────┐               │
-│                    │              │              │               │
-│              Svelte-Frontend   SQLite DB     Picon-Cache         │
-│              (statisch,        /data/        /data/picons/       │
-│               modern, dunkel)  webradio.db   (Senderlogos)       │
-│                    │                                             │
-│                    └── radio-browser.info API (live, gecacht)    │
-└──────────────────────────────────────────────────────────────────┘
+┌───────────────────────────── Docker container ─────────────────────────────┐
+│                                                                            │
+│  Browser (desktop & mobile, PWA)  ←→  Node.js / Express server  :8080      │
+│   • Svelte 5 frontend (Vite)            • REST API /api/*                 │
+│   • Service Worker (offline shell)      • SQLite (better-sqlite3)         │
+│   • IndexedDB time-shift buffer         • ICY "now playing" sniffer       │
+│                                          • ffmpeg: recordings + proxy     │
+│                    │                                │                      │
+│                    │                          ┌─────┴──────┐               │
+│                    │                          │ /data      │               │
+│                    │                          │  webradio.db  (users,      │
+│                    │                          │  favorites, history,       │
+│                    │                          │  settings, station cache)  │
+│                    │                          │  picons/  (logo cache)     │
+│                    │                          │  recordings/ (MP3)         │
+│                    │                          └────────────               │
+│                    └── radio-browser.info API (live, cached, node failover)│
+└────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Grundsätze:**
-- Alles Wichtige liegt serverseitig in SQLite – nichts Wichtiges im Browser-Cache.
-- Fällt radio-browser.info aus, läuft die App einfach mit dem lokalen Cache weiter
-  (Senderliste, Suchergebnisse, Logos, Favoriten).
-- OS-unabhängig: läuft auf jedem System mit Docker (NAS, Home-Server, Pi, Proxmox).
+- **Frontend** – Svelte 5 (runes) + Vite, built into static files and served by the
+  server. Installable as a **PWA**; the app shell is served offline from the service
+  worker cache, API answers are network-first with cache fallback.
+- **Backend** – Node.js (≥ 20) + Express. Auth with scrypt password hashing and
+  HttpOnly session cookies; login/register is rate-limited against brute force.
+- **Station data** – full mirror of radio-browser.info (~68k stations) synced at
+  startup and every 7 days into SQLite; search and browsing keep working offline.
+  If one API node fails, the next one takes over automatically.
+- **Audio path** – HTML5 audio plays the station stream directly; if a stream
+  misbehaves (bad TLS, exotic codec), the player automatically falls back to a
+  **server-side proxy** that re-transcodes to MP3 with ffmpeg.
+- **Recordings** – recorded server-side, always transcoded to MP3 (192 kbit/s) so
+  files play everywhere, independent of the station's format.
 
-## Start
+## Features
+
+### Listening
+- **Player bar** with cover/logo, volume (persisted), sleep timer with live countdown
+- **Now playing** – artist/title read from the stream's ICY metadata, refreshed every 20 s
+- **Time-shift** – a rolling 10–120 min buffer in the browser (IndexedDB); scrub back
+  with a slider, jump back to LIVE with one button; survives page reloads
+- **Recordings** – red button records the live stream to the server; list, stream,
+  download and delete them in the *Recordings* view
+- **Server proxy** for streams browsers refuse to play (invalid certs, odd codecs)
+
+### Discovery
+- **60,000+ stations** from radio-browser.info, sorted by popularity, rating, name or reachability
+- **Live search** with debounce over station name, tags and country
+- **Countries** (with flags & station counts) and **tags** as browse facets
+- **Tag manager** – create, merge and assign your own tags to favorite stations
+- **Station & player history** – what played, how often, and which song was running
+
+### Favorites
+- One-star toggle, server-side storage, stream URL renewed on add
+- **Drag & drop** reordering, stored server-side
+- **Export / import** favorites as JSON (merge on import) – easy backup & migration
+
+### Personalization (per user, stored in the database)
+- **24 UI languages** (all EU official languages + English), localized dates/numbers
+- **Color schemes** – presets or free pickers for background, sidebar, top bar and
+  player bar; 12 accent presets or free picker; dialogs follow the chosen scheme
+- **Glass effects** – blur, opacity and tint for station tiles and search bar
+- **Background image** – upload your own (JPEG/PNG/WebP/GIF) with dim & blur settings;
+  served with immutable cache headers so mobile devices don't re-download it
+- **Mobile layout** (< 860 px): bottom navigation bar, compact player bar
+
+### Accounts & admin
+- Register / login, scrypt hashes, HttpOnly cookies, brute-force limit
+- **First registered account becomes admin**: user management, and a full
+  **backup / restore** (single JSON file, applied in one transaction)
+- Everything else stays private per user
+
+### Reliability
+- **Full station cache** synced every 7 days → browsing/search works without internet
+- **Offline mode** with a visible hint when the API is down; API node failover
+- **Picon cache** for station logos (5,000 files, favorites never evicted);
+  broken/missing logos get a generated initials logo — never a broken image
+- **PWA**: installable app shell, offline-capable UI; HTTPS supported in the LAN
+  via a local CA script (`certs/make-certs.sh`) so Android can install it as an app
+
+## Screenshots
+
+| | | |
+|---|---|---|
+| ![Discover](docs/screenshots/discover-2.png) | ![Favorites](docs/screenshots/favorites.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Tag manager](docs/screenshots/tag-manager.png) | ![Recordings](docs/screenshots/recordings.png) | ![Mobile](docs/screenshots/discover-mobile.png) |
+
+A paged gallery with all 16 screenshots lives on the
+[presentation page](https://tihass1975.github.io/nettune/).
+
+## Quick start
 
 ```bash
-docker compose up -d --build
+mkdir -p ~/nettune && cd ~/nettune
+cat > docker-compose.yml <<'EOF'
+services:
+  nettune:
+    image: ghcr.io/tihass1975/nettune:latest
+    container_name: nettune
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    volumes:
+      - nettune-data:/data
+volumes:
+  nettune-data:
+EOF
+docker compose up -d
 ```
 
-Danach im Browser: **http://localhost:8090**
+Then open **http://localhost:8090** and register — the **first account becomes the
+admin**. Full, beginner-friendly guide for Linux, Windows and macOS (Docker CLI *and*
+Compose): [`docs/INSTALL.md`](docs/INSTALL.md).
 
-Hinweis: Der Port ist bewusst auf 8090 gesetzt, weil 8080 typischerweise
-von Open WebUI belegt wird. In `docker-compose.yml` unter `ports` frei änderbar.
+> The host port defaults to **8090** because 8080 is commonly taken. Change it under
+> `ports` if you like.
 
-## Features (Stand v0.1)
+## Configuration (environment variables)
 
-- **Konten:** Registrierung + Login (Passwort-Hashing mit scrypt, Session per
-  HttpOnly-Cookie, 30 Tage gültig). Jeder Nutzer hat eigene Favoriten, Verlauf
-  und Einstellungen. **Der allererste registrierte Account übernimmt automatisch
-  die bisher ohne Konto gespeicherten Daten** (Favoriten, Verlauf, Einstellungen)
-  **und wird Admin-Konto**: In den Einstellungen gibt er unter „Benutzerverwaltung"
-  weitere Konten einsehen und löschen (inkl. deren Favoriten, Einstellungen und
-  Aufnahmen); normale Nutzer sehen die Verwaltung nicht.
-  Anmelden/Registrieren ist gegen Brute-Force begrenzt (15 Versuche/15 min pro IP).
-- **Design-Einstellungen (Zahnrad unten links):** Farbschema aus Presets oder frei
-  wählbar – Hintergrund, Sidebar, Topbar und Player-Leiste jeweils per Farbpicker;
-  Akzentfarbe aus 12 Presets oder per Farbpicker frei wählbar; Glas-Effekte
-  (Unschärfe, Deckkraft, Farbe) für Sender-Kacheln und Suchleiste, Player-Leiste in
-  eigener halbtransparenter Farbe; eigenes Hintergrundbild hochladen
-  (JPEG/PNG/WebP/GIF, max. 8 MB) mit einstellbarer Abdunkelung und Weichzeichnung.
-  Alles pro Nutzer in der SQLite-DB gespeichert.
-- **Mobile-Layout (< 860 px):** statt der Sidebar eine untere Navigationsleiste
-  (Entdecken / Favoriten / Verlauf / Aufnahmen / Mehr), kompakte Player-Leiste
-  (Lautstärke über die Seitentasten des Smartphones), vereinfachte Einstellungen
-  (nur Presets, keine Farbpicker pro Oberfläche, kein Hintergrundbild-Upload;
-  Abmelden lebt in den Einstellungen). Die Erkennung läuft über die Media Query
-  (`matchMedia`), nicht über den User-Agent – die Desktop-Darstellung bleibt
-  dadurch unverändert.
-- **Favoriten sichern:** pro Benutzer in den Einstellungen als JSON-Datei
-  exportieren und wieder importieren (Merge – vorhandene Sender bleiben
-  unangetastet). Praktisch für Umzüge, Backups oder die Geräteverwaltung.
-- **PWA:** als App installierbar (Manifest, Icons, Service-Worker). Die
-  App-Shell wird offline aus dem Cache ausgeliefert; API-Antworten kommen
-  Netzwerk-first mit Cache-Fallback, Audio-Streams werden nie gecacht.
-- **Backup & Wiederherstellung (Admin):** in den Einstellungen als JSON-Datei
-  herunterladen und wieder einspielen. Die Wiederherstellung ersetzt alle
-  vorhandenen Daten (Nutzer, Favoriten, Einstellungen, Verlauf, Aufnahmen-
-  Metadaten) in einer Transaktion und meldet alle Sitzungsteilnehmer ab.
-- **Sprache:** UI-Sprache pro Benutzer wählbar (Einstellungen → Sprache),
-  Standard Englisch – 24 Sprachen: alle Amtssprachen der EU-Länder plus
-  Englisch. Datum und Zahlen werden entsprechend lokalisiert.
-- **Entdecken:** beliebteste Sender weltweit, sortierbar (Beliebtheit, Bewertung,
-  Name, Erreichbarkeit)
-- **Suche:** Live-Suche mit Debounce über den Sender-Namen
-- **Kategorien:** Länder (mit Flaggen & Senderanzahl) und beliebte Tags in der Sidebar
-- **Favoriten:** per Sternemarkierung, serverseitig gespeichert, Stream-URL wird
-  beim Hinzufügen automatisch erneuert. In der Favoriten-Ansicht per
-  **Drag & Drop sortierbar** – die Reihenfolge wird serverseitig gespeichert.
-- **Verlauf:** zuletzt gespielte Sender mit Abspielzahl, serverseitig (max. 500 Einträge)
-- **Picon-Cache:** Senderlogos werden einmal heruntergeladen und lokal serviert
-  (Limit: 5000 Dateien, Favoriten werden nie gelöscht). Fehlende oder kaputte Logos
-  (die Community-DB enthält zuweilen HTML-Seiten statt Bildern) bekommen ein
-  generiertes Initiativ-Logo – Buchstabe + Farbverlauf, nie ein kaputtes Bild.
-- **Now Playing:** bei Icecast/Shoutcast-Readern wird die im Stream übertragene
-  ICY-Metadata gelesen und in der Player-Leiste als „Künstler – Titel" angezeigt
-  (alle 20 s aktualisiert). Sender ohne Metadata-Unterstützung zeigen nichts.
-- **Kompletter Sender-Cache:** beim Start und alle 7 Tage wird die komplette
-  radio-browser-Datenbank (~68.000 Sender, ~24 MB SQLite) im Hintergrund
-  synchronisiert. Status: `GET /api/sync/status`, abschaltbar mit
-  `FULL_SYNC_HOURS=0`.
-- **Player:** HTML5-Audio direkt vom Sender-Stream, Lautstärke wird in der DB gespeichert
-- **Sleep-Timer (Einstellungen):** Wiedergabe stoppt nach 15–240 Minuten automatisch;
-  Dauer wird pro Nutzer gespeichert, Restzeit läuft als Chip in der Player-Leiste.
-- **Time-Shift (Browser-Cache):** während der Wiedergabe wird der Stream zusätzlich
-  im Browser (IndexedDB) als rollierender Puffer der letzten 10–120 Minuten mitgelesen
-  – überlebt auch einen Reload. Die Time-Shift-Zeile in der Player-Leiste bleibt standardmäßig verborgen und wird per
-  Rewind-Knopf eingeblendet; mit dem Slider lässt sich zurückspulen, „LIVE“ springt
-  zurück in den Live-Stream.
-- **Aufnahmen (Server-Festplatte):** roter Knopf in der Player-Leiste nimmt den laufenden
-  Stream serverseitig auf; ffmpeg transcodiert alles **MP3 (192 kbit/s)**, damit die
-  Datei unabhängig vom Sender-Format (AAC/Opus/…) in jedem Player läuft. Während der
-  Aufnahme pulsiert der Knopf und ein
-  REC-Chip mit Laufzeit erscheint daneben. Die Sidebar-View „Aufnahmen“ (unter Verlauf)
-  listet alle Dateien zum Anhören, Herunterladen und Löschen; das Zielverzeichnis ist
-  pro Nutzer in den Einstellungen konfigurierbar (Standard `/data/recordings`, plus
-  Bind-Mount `./recordings` → `/recordings` für direkten Zugriff auf den Host).
-- **Server-Proxy für schwierige Streams:** kann ein Sender einen Stream nicht direkt
-  abspielen lassen (z. B. ungültiges TLS-Zertifikat, exotischer Codec), schaltet der
-  Player automatisch auf `/api/proxy/<uuid>` um: der Server holt den Stream und
-  transcodiert ihn per ffmpeg in MP3. In der Player-Leiste erscheint dann ein
-  „Server-Proxy“-Chip.
-- **Offline-Modus:** bei API-Ausfall werden gecachte Daten ausgeliefert, mit sichtbarem
-  Hinweis in der UI
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT` | `8080` | HTTP port inside the container |
+| `DATA_DIR` | `/data` | Directory for DB, picons, recordings |
+| `RADIO_BROWSER_API` | `https://all.api.radio-browser.info` | Preferred API node (mirrors de1/de2/fi1 are automatic fallbacks) |
+| `USER_AGENT` | `nettune-docker/0.1.0 (…)` | Required by radio-browser.info — set your own meaningful value |
+| `MAX_PICONS` | `5000` | Max cached station logos |
+| `API_TIMEOUT_MS` | `8000` | Timeout against the radio-browser API |
+| `FULL_SYNC_HOURS` | `168` | Full station sync interval in hours, `0` = off |
+| `SYNC_DELAY_MS` | `350` | Pause between sync pages (API courtesy) |
+| `NP_TIMEOUT_MS` | `9000` | Timeout for the now-playing metadata sniff |
+| `HTTPS_CERT` / `HTTPS_KEY` | `/certs/cert.pem`, `/certs/key.pem` | Enable HTTPS when the files exist |
 
-## Konfiguration (Umgebungsvariablen)
+## Keeping your data
 
-| Variable            | Standard                              | Bedeutung |
-|---------------------|---------------------------------------|-----------|
-| `PORT`              | `8080`                                | HTTP-Port im Container |
-| `DATA_DIR`          | `/data`                               | Verzeichnis für DB + Picons |
-| `RADIO_BROWSER_API` | `https://all.api.radio-browser.info`  | API-Basis-URL (Muss erreichbar sein) |
-| `USER_AGENT`        | `nettune-docker/0.1.0 (…)`            | Von radio-browser.info gefordert – bitte anpassen |
-| `MAX_PICONS`        | `5000`                                | Maximale Anzahl gecachter Logos |
-| `API_TIMEOUT_MS`    | `8000`                                | Timeout gegen die radio-browser-API |
-| `FULL_SYNC_HOURS`   | `168` (7 Tage)                        | Intervall des kompletten Sender-Syncs, `0` = aus |
-| `SYNC_DELAY_MS`     | `350`                                 | Pause zwischen den Sync-Seiten (API-Schonung) |
-| `NP_TIMEOUT_MS`     | `9000`                                | Timeout für den Now-Playing-Metadata-Abruf |
-| `HTTPS_CERT`        | `/certs/cert.pem`                     | Zertifikat; existiert die Datei nicht, läuft HTTP |
-| `HTTPS_KEY`         | `/certs/key.pem`                      | zugehöriger privater Schlüssel |
+All state lives in the Docker volume / bind mount under `/data`:
 
-## Daten persistent halten
+- `webradio.db` — users, favorites, history, settings, station cache
+- `picons/` — cached station logos
+- `recordings/` — server-side recordings
 
-Alle Zustandsdaten liegen in einem einzigen Docker-Volume (`webradio-data`):
-- `webradio.db` – SQLite (Einstellungen, Favoriten, Verlauf, Sender-Cache)
-- `picons/` – gecachte Senderlogos
+A container update or restart loses nothing. Admins can additionally download a
+complete JSON backup from the settings and restore it later.
 
-Backup = Volume sichern. Ein Container-Neustart oder Image-Update verliert nichts.
+## HTTPS & installing the PWA
 
-## HTTPS und App-Installation (PWA)
-
-Chrome auf Android erlaubt PWAs nur über HTTPS als App zu installieren –
-bei HTTP gibt es allein die Verknüpfung „Zum Startbildschirm hinzufügen“.
-Das ist Browser-Policy, kein NetTune-Fehler.
-
-Für HTTPS im LAN wird ein lokales CA-Zertifikat erzeugt und vom Server
-automatisch benutzt, sobald die Dateien unter `certs/` liegen:
+Browsers only allow PWA installation on Android over HTTPS. For the LAN, generate a
+local CA certificate and install `certs/ca.pem` on your devices:
 
 ```bash
-./certs/make-certs.sh                                  # lokale IP + localhost
-# oder mit eigenen Hostnamen:
-./certs/make-certs.sh 192.168.178.102 radio.lan
-docker compose restart webradio
+./certs/make-certs.sh 192.168.1.50 radio.lan   # your IP / hostname
+docker compose restart nettune
 ```
 
-Anschließend `certs/ca.pem` **auf jedem Gerät installieren**:
-- **Android:** `ca.pem` aufs Handy kopieren → Einstellungen → Sicherheit →
-  Verschlüsselung und Anmeldedaten → „Installiertes Zertifikat“ →
-  CA-Zertifikat → Datei wählen und Warnung bestätigen. Danach in Chrome
-  `https://<ip>:8090` öffnen → Menü → „App installieren“.
-- **Ubuntu:** `sudo cp certs/ca.pem /usr/local/share/ca-certificates/nettune-ca.crt`
-  und `sudo update-ca-certificates`.
+Android: install `ca.pem` as a CA certificate, then open `https://…:8090` and use
+"Install app". Ubuntu: `sudo cp certs/ca.pem /usr/local/share/ca-certificates/nettune-ca.crt && sudo update-ca-certificates`.
 
-Rückgängig (zurück zu HTTP): Dateien in `certs/` löschen, Container neu starten.
-Hinweis: Nach dem Wechsel HTTP → HTTPS betrachtet der Browser die Seite als
-neue Origin – alter Login und Timeshift-Cache werden nicht mitgenommen.
-
-## Entwicklung
+## Development
 
 ```bash
-# Backend direkt lokal (benötigt Node.js ≥ 20)
+# Backend directly (Node.js ≥ 20 required)
 cd server && npm install && DATA_DIR=./.data node index.js
 
-# Frontend mit Vite-Dev-Server (proxyt /api und /picon auf :8080)
+# Frontend with Vite dev server (proxies /api and /picon to :8080)
 cd web && npm install && npm run dev
 ```
 
-## Roadmap (Ideen)
+The image is published automatically to GHCR on every push to `main`.
 
-- [x] Sleep-Timer
-- [ ] Sender umbenennen / Notizen zu Favoriten
-- [ ] Drag & Drop Sortierung der Favoriten
-- [ ] Transcode-Proxy (ffmpeg) für problematische Formate / HTTPS-Mixed-Content
-- [x] PWA (als App installierbar)
-- [x] Mehrere Profile / Nutzer
-- [ ] Chromecast-/Sonos-Unterstützung
-- [x] Aufnahmen / Time-Shift
+## Roadmap
 
-## Lizenz & Hinweis zu radio-browser.info
+- [x] Sleep timer
+- [x] Drag & drop sorting of favorites
+- [x] Transcode proxy (ffmpeg) for problematic formats
+- [x] PWA (installable app)
+- [x] Multiple users / profiles
+- [x] Recordings / time-shift
+- [x] Now-playing metadata & history
+- [ ] Chromecast / Sonos support
+- [ ] Station notes / renaming of favorites
 
-Die App nutzt die offene API von radio-browser.info. Bitte einen eigenen,
-aussagekräftigen `USER_AGENT` setzen und die API nicht übermäßig belasten
-(z. B. nicht jede Sekunde neu suchen). Die Projektidee und der Code dieser
-App stehen frei zur Verfügung.
+## Credits & license
+
+Station data © the [radio-browser.info](https://www.radio-browser.info) community.
+Please set your own `USER_AGENT` and be gentle with the API.
+
+Code licensed under the [MIT License](LICENSE).

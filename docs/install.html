@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to install NetTune — Linux, Windows, macOS</title>
+<meta name="description" content="Beginner-friendly NetTune installation guide with Docker CLI and Docker Compose examples for Linux, Windows and macOS.">
+<link rel="icon" type="image/png" href="logo-512.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="index.html"><img src="logo-512.png" alt="NetTune logo"> NetTune</a>
+    <nav class="links">
+      <a href="index.html#gallery">Gallery</a>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#architecture">Architecture</a>
+      <a href="#">How to install</a>
+      <a href="https://github.com/Tihass1975/nettune">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero container" style="padding-bottom:8px">
+  <h1>How to install NetTune</h1>
+  <p class="sub">Takes about five minutes. All you need is Docker — on Linux, Windows
+  or macOS. Pick your operating system below and follow the steps.</p>
+</div>
+
+<section style="padding-top:24px">
+  <div class="container">
+    <div class="tabs" id="os-tabs">
+      <button data-os="linux" class="active">🐧 Linux</button>
+      <button data-os="windows">🪟 Windows</button>
+      <button data-os="macos"> macOS</button>
+    </div>
+
+    <!-- ================= LINUX ================= -->
+    <div class="tab-panel active" id="os-linux">
+      <ol class="steps">
+        <li>
+          <h3>Install Docker</h3>
+          <p>Open a terminal and follow the official Docker guide for your distro:
+          <a href="https://docs.docker.com/engine/install/">docs.docker.com/engine/install</a>.
+          On most systems this is as simple as:</p>
+          <pre><code>curl -fsSL https://get.docker.com | sh</code></pre>
+          <p>Check that it works: <code>docker --version</code> and
+          <code>docker compose version</code> should both print a version number.
+          If you are not in the <code>docker</code> group yet, prefix the commands below
+          with <code>sudo</code> (or run <code>sudo usermod -aG docker $USER</code> and
+          log out/in once).</p>
+        </li>
+        <li>
+          <h3>Start NetTune</h3>
+          <p><b>Option A — Docker Compose (recommended).</b> Create a folder and a
+          <code>docker-compose.yml</code>:</p>
+          <pre><code>mkdir -p ~/nettune &amp;&amp; cd ~/nettune
+cat &gt; docker-compose.yml &lt;&lt;'EOF'
+services:
+  nettune:
+    image: ghcr.io/tihass1975/nettune:latest
+    container_name: nettune
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    volumes:
+      - nettune-data:/data
+volumes:
+  nettune-data:
+EOF
+docker compose up -d</code></pre>
+          <p><b>Option B — Docker CLI.</b> One command, no files:</p>
+          <pre><code>docker run -d \
+  --name nettune \
+  --restart unless-stopped \
+  -p 8090:8080 \
+  -v nettune-data:/data \
+  ghcr.io/tihass1975/nettune:latest</code></pre>
+          <p>The image is pulled automatically from the GitHub Container Registry.
+          Your data (database, logos, recordings) is stored in the Docker volume
+          <code>nettune-data</code> and survives updates.</p>
+        </li>
+        <li>
+          <h3>Open NetTune and create your account</h3>
+          <p>Browse to <a href="http://localhost:8090"><b>http://localhost:8090</b></a>
+          and register. <b>The first account becomes the admin</b> — it can manage
+          users and create full backups later.</p>
+          <p>From other devices in your network use
+          <code>http://&lt;server-ip&gt;:8090</code>, e.g.
+          <code>http://192.168.1.50:8090</code>.</p>
+        </li>
+      </ol>
+    </div>
+
+    <!-- ================= WINDOWS ================= -->
+    <div class="tab-panel" id="os-windows">
+      <ol class="steps">
+        <li>
+          <h3>Install Docker Desktop</h3>
+          <p>Download and install <b>Docker Desktop for Windows</b>:
+          <a href="https://docs.docker.com/desktop/install/windows/">docs.docker.com/desktop/install/windows</a>.
+          During the setup it asks to enable WSL 2 — accept; Docker installs the rest.
+          After the install, Docker Desktop runs in the system tray (whale icon).</p>
+          <p>Check in PowerShell: <code>docker --version</code> and
+          <code>docker compose version</code> should print version numbers.</p>
+        </li>
+        <li>
+          <h3>Start NetTune</h3>
+          <p><b>Option A — Docker Compose (recommended).</b> Open PowerShell, create a
+          folder and the file <code>docker-compose.yml</code>:</p>
+          <pre><code>mkdir $HOME\nettune; cd $HOME\nettune
+@"
+services:
+  nettune:
+    image: ghcr.io/tihass1975/nettune:latest
+    container_name: nettune
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    volumes:
+      - nettune-data:/data
+volumes:
+  nettune-data:
+"@ | Out-File -Encoding utf8 docker-compose.yml
+docker compose up -d</code></pre>
+          <p><b>Option B — Docker CLI.</b> One line, no files:</p>
+          <pre><code>docker run -d --name nettune --restart unless-stopped -p 8090:8080 -v nettune-data:/data ghcr.io/tihass1975/nettune:latest</code></pre>
+        </li>
+        <li>
+          <h3>Open NetTune and create your account</h3>
+          <p>Browse to <a href="http://localhost:8090"><b>http://localhost:8090</b></a>
+          and register — the <b>first account becomes the admin</b>.</p>
+          <p>From other devices in your network use
+          <code>http://&lt;your-pc-ip&gt;:8090</code>.</p>
+        </li>
+      </ol>
+    </div>
+
+    <!-- ================= MACOS ================= -->
+    <div class="tab-panel" id="os-macos">
+      <ol class="steps">
+        <li>
+          <h3>Install Docker Desktop</h3>
+          <p>Download Docker Desktop for Mac:
+          <a href="https://docs.docker.com/desktop/install/mac/">docs.docker.com/desktop/install/mac</a>
+          (choose Apple Silicon or Intel). Open the <code>.dmg</code>, drag Docker to
+          your Applications folder and start it once — wait until the whale icon in the
+          menu bar stops animating.</p>
+          <p>Check in Terminal: <code>docker --version</code> and
+          <code>docker compose version</code> should print version numbers.</p>
+        </li>
+        <li>
+          <h3>Start NetTune</h3>
+          <p><b>Option A — Docker Compose (recommended).</b> In Terminal:</p>
+          <pre><code>mkdir -p ~/nettune &amp;&amp; cd ~/nettune
+cat &gt; docker-compose.yml &lt;&lt;'EOF'
+services:
+  nettune:
+    image: ghcr.io/tihass1975/nettune:latest
+    container_name: nettune
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    volumes:
+      - nettune-data:/data
+volumes:
+  nettune-data:
+EOF
+docker compose up -d</code></pre>
+          <p><b>Option B — Docker CLI.</b> One command, no files:</p>
+          <pre><code>docker run -d \
+  --name nettune \
+  --restart unless-stopped \
+  -p 8090:8080 \
+  -v nettune-data:/data \
+  ghcr.io/tihass1975/nettune:latest</code></pre>
+        </li>
+        <li>
+          <h3>Open NetTune and create your account</h3>
+          <p>Browse to <a href="http://localhost:8090"><b>http://localhost:8090</b></a>
+          and register — the <b>first account becomes the admin</b>.</p>
+          <p>From other devices in your network use
+          <code>http://&lt;mac-ip&gt;:8090</code>.</p>
+        </li>
+      </ol>
+    </div>
+
+    <h2 style="font-size:22px;margin-top:40px">Optional settings</h2>
+    <p class="section-sub">All of these are environment variables on the container —
+    add them under <code>environment:</code> in the compose file or with
+    <code>-e NAME=value</code> for <code>docker run</code>.</p>
+    <table>
+      <tr><th>Variable</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>USER_AGENT</code></td><td><code>nettune-docker/0.1.0 (…)</code></td><td>radio-browser.info asks for a meaningful user agent — please set your own.</td></tr>
+      <tr><td><code>FULL_SYNC_HOURS</code></td><td><code>168</code></td><td>How often the full station database re-syncs (hours). <code>0</code> disables it.</td></tr>
+      <tr><td><code>MAX_PICONS</code></td><td><code>5000</code></td><td>How many station logos are cached.</td></tr>
+      <tr><td><code>HTTPS_CERT</code> / <code>HTTPS_KEY</code></td><td><code>/certs/…</code></td><td>Mount certificates to serve NetTune over HTTPS (needed for PWA install on Android).</td></tr>
+    </table>
+
+    <h2 style="font-size:22px;margin-top:40px">Update &amp; uninstall</h2>
+    <p class="section-sub"><b>Update (Compose):</b> <code>docker compose pull &amp;&amp; docker compose up -d</code> —
+    your data stays in the volume. <b>Update (CLI):</b> <code>docker pull</code> the image,
+    then <code>docker rm -f nettune</code> and run the <code>docker run</code> command again.
+    <b>Uninstall:</b> <code>docker rm -f nettune</code> (or <code>docker compose down</code>),
+    and optionally <code>docker volume rm nettune-data</code> to delete all data.</p>
+
+    <h2 style="font-size:22px;margin-top:40px">Troubleshooting</h2>
+    <details>
+      <summary>“Port is already allocated” / nothing on port 8090</summary>
+      <p>Another app uses the port. Change the left number in
+      <code>ports: - "8090:8080"</code> (for example to <code>8091:8080</code>) and
+      start again. The right number must stay <code>8080</code>.</p>
+    </details>
+    <details>
+      <summary>No stations appear, or the list stays empty</summary>
+      <p>The first start needs internet access to radio-browser.info for the initial
+      sync. Check that the machine can reach the internet; afterwards the local cache
+      keeps working even when the API is down. Set a meaningful
+      <code>USER_AGENT</code> if the API refuses requests.</p>
+    </details>
+    <details>
+      <summary>Permission errors with a bind mount</summary>
+      <p>The container runs as UID 1000. If you mount a host folder into
+      <code>/data</code> instead of using the named volume, make sure it is writable
+      for UID 1000: <code>sudo chown -R 1000:100 &lt;folder&gt;</code>. The guide above
+      uses a named volume, so this normally does not affect you.</p>
+    </details>
+    <details>
+      <summary>Install NetTune as an app on my phone</summary>
+      <p>Android only allows PWA installation over HTTPS. See the “HTTPS &amp; installing
+      the PWA” section in the <a href="https://github.com/Tihass1975/nettune#https--installing-the-pwa">README</a>
+      for a two-minute local-certificate setup.</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <span>© NetTune contributors · MIT licensed</span>
+    <span>Station data © <a href="https://www.radio-browser.info">radio-browser.info</a> community</span>
+    <span><a href="index.html">Presentation</a> · <a href="https://github.com/Tihass1975/nettune">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll("#os-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#os-tabs button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("os-" + btn.dataset.os).classList.add("active");
+  });
+});
+
+document.querySelectorAll("pre").forEach(pre => {
+  const btn = document.createElement("button");
+  btn.className = "copy";
+  btn.textContent = "Copy";
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(pre.querySelector("code").textContent);
+      btn.textContent = "Copied ✓";
+      setTimeout(() => (btn.textContent = "Copy"), 1500);
+    } catch {
+      btn.textContent = "Select & copy";
+      setTimeout(() => (btn.textContent = "Copy"), 1500);
+    }
+  });
+  pre.appendChild(btn);
+});
+</script>
+</body>
+</html>

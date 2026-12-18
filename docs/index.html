@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetTune — Your own internet radio hub</title>
+<meta name="description" content="NetTune is a self-hosted internet radio player in a single Docker container: 60,000+ stations, favorites, recordings, time-shift and a fully personalized UI.">
+<link rel="icon" type="image/png" href="logo-512.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#"><img src="logo-512.png" alt="NetTune logo"> NetTune</a>
+    <nav class="links">
+      <a href="#gallery">Gallery</a>
+      <a href="#features">Features</a>
+      <a href="#architecture">Architecture</a>
+      <a href="install.html">How to install</a>
+      <a href="https://github.com/Tihass1975/nettune">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero container">
+  <h1>Your internet radio,<br>hosted at home<span class="dot">.</span></h1>
+  <p class="sub">NetTune turns any machine with Docker into a personal radio hub for the
+  whole family: 60,000+ stations, favorites, recordings, time-shift and a UI you can
+  shape to your taste — in a single container, without any tracking.</p>
+  <div class="cta">
+    <a class="btn primary" href="#gallery">🖼 View the gallery</a>
+    <a class="btn" href="install.html">🚀 How to install</a>
+    <a class="btn" href="https://github.com/Tihass1975/nettune">GitHub</a>
+  </div>
+  <div class="stats">
+    <span><b>60,000+</b> stations</span>
+    <span><b>24</b> UI languages</span>
+    <span><b>1</b> Docker container</span>
+    <span><b>0</b> tracking, ever</span>
+  </div>
+</div>
+
+<section id="gallery">
+  <div class="container">
+    <h2>Gallery</h2>
+    <p class="section-sub">Flip through the screenshots with the arrows, the thumbnail
+    strip, your keyboard (← / →) or by swiping on a phone. Click an image for the
+    full-size view.</p>
+    <div class="chips" id="chips">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="desktop">Desktop</button>
+      <button class="chip" data-filter="mobile">Mobile</button>
+    </div>
+    <div class="stage">
+      <div class="frame"><img id="slide-img" src="" alt=""></div>
+      <button class="arrow prev" id="prev" aria-label="Previous screenshot">‹</button>
+      <button class="arrow next" id="next" aria-label="Next screenshot">›</button>
+      <div class="caption"><span class="count" id="count"></span><span id="cap-text"></span></div>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="gallery-hint">Tip: ← / → keys and touch swipe work, too.</p>
+  </div>
+</section>
+<div class="lightbox" id="lightbox"><img id="lightbox-img" src="" alt="Screenshot full size"></div>
+
+<section id="features">
+  <div class="container">
+    <h2>Feature tour</h2>
+    <p class="section-sub">Everything below is stored server-side per user and keeps
+    working even when the station database is unreachable.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>🔎 Discovery</h3>
+        <p>Find the next favorite station among thousands.</p>
+        <ul>
+          <li><b>60,000+ stations</b> from radio-browser.info</li>
+          <li>Live search &amp; sorting (popularity, rating, name, reachability)</li>
+          <li><b>Countries</b> with flags and <b>tags</b> as browse facets</li>
+          <li>Your own <b>tag manager</b>: create, merge and assign tags</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>⭐ Favorites &amp; history</h3>
+        <p>Your stations stay yours — on every device.</p>
+        <ul>
+          <li>One-star favorites, <b>drag &amp; drop</b> reordering</li>
+          <li>JSON <b>export / import</b> for backups and migration</li>
+          <li>Station history with play counts</li>
+          <li>Player history: which song played where, with search</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>▶ Player extras</h3>
+        <p>More than a play button.</p>
+        <ul>
+          <li><b>Now playing</b> artist/title from the stream metadata</li>
+          <li><b>Time-shift</b>: rolling 10–120 min buffer, scrub back, jump to LIVE</li>
+          <li><b>Sleep timer</b> with live countdown</li>
+          <li><b>Recordings</b> on the server, always MP3 192 kbit/s</li>
+          <li><b>Server proxy</b> transcodes streams browsers refuse</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🎨 Personalization</h3>
+        <p>One app, every taste.</p>
+        <ul>
+          <li><b>Color schemes</b>: presets or free pickers per surface</li>
+          <li><b>Glass effects</b> with blur, opacity and tint</li>
+          <li><b>Background image</b> upload with dim &amp; blur</li>
+          <li><b>24 languages</b>, mobile layout with bottom navigation</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>👤 Accounts &amp; admin</h3>
+        <p>Private per person, manageable for the household.</p>
+        <ul>
+          <li>Register &amp; login, scrypt hashes, HttpOnly sessions</li>
+          <li>Brute-force limit on auth endpoints</li>
+          <li><b>First account = admin</b>: user management</li>
+          <li>Full <b>backup / restore</b> as a single JSON file</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🛡 Reliability &amp; PWA</h3>
+        <p>Built to keep playing.</p>
+        <ul>
+          <li><b>Full station cache</b> synced every 7 days — browsing works offline</li>
+          <li>API <b>node failover</b> across radio-browser mirrors</li>
+          <li>Cached logos, generated fallbacks — never a broken image</li>
+          <li><b>Installable PWA</b>, HTTPS-ready for the LAN</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="container">
+    <h2>How NetTune is built</h2>
+    <p class="section-sub">One container, one database, one honest HTTP API —
+    easy to run, easy to back up, easy to understand.</p>
+    <div class="arch">
+      <div class="col">
+        <span class="tag">Client</span>
+        <h4>Browser / PWA</h4>
+        <ul>
+          <li>Svelte 5 frontend (Vite build)</li>
+          <li>Service Worker: offline app shell</li>
+          <li>IndexedDB: time-shift buffer</li>
+          <li>HTML5 &lt;audio&gt; for streams</li>
+        </ul>
+      </div>
+      <div class="link">⇄</div>
+      <div class="col">
+        <span class="tag">Server</span>
+        <h4>Node.js / Express</h4>
+        <ul>
+          <li>REST API under <code>/api/*</code></li>
+          <li>SQLite (better-sqlite3): users, favorites, history, settings, station cache</li>
+          <li>ICY now-playing sniffer per station</li>
+          <li>ffmpeg: recordings &amp; transcode proxy</li>
+          <li>Picon cache for station logos</li>
+        </ul>
+      </div>
+      <div class="link">⇄</div>
+      <div class="col">
+        <span class="tag">External</span>
+        <h4>radio-browser.info</h4>
+        <ul>
+          <li>Community station database</li>
+          <li>Full sync at startup &amp; every 7 days</li>
+          <li>Mirror failover (all / de1 / de2 / fi1)</li>
+          <li>Offline mode uses the local cache</li>
+        </ul>
+      </div>
+    </div>
+    <p class="arch-note">All state lives under <code>/data</code> in the Docker volume:
+    one SQLite file, the logo cache and the recordings. Backing up NetTune means
+    copying one folder — updating means pulling one image.</p>
+    <div class="cta-band">
+      <h2>Ready to listen?</h2>
+      <p class="section-sub" style="margin:0 auto 20px">Installing NetTune takes about five
+      minutes on Linux, Windows and macOS — with Docker CLI or Docker Compose.</p>
+      <a class="btn primary" href="install.html">🚀 Read the install guide</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <span>© NetTune contributors · MIT licensed</span>
+    <span>Station data © <a href="https://www.radio-browser.info">radio-browser.info</a> community</span>
+    <span><a href="https://github.com/Tihass1975/nettune">GitHub</a> · <a href="install.html">Install</a> · <a href="../README.md">README</a></span>
+  </div>
+</footer>
+
+<script>
+const SLIDES = [
+  { src: "screenshots/discover-1.png", cat: "desktop", cap: "Discover — the most popular stations worldwide, here with a personal background image and glass-effect tiles." },
+  { src: "screenshots/discover-2.png", cat: "desktop", cap: "Station grid with live search, sorting and country/tag facets on the right." },
+  { src: "screenshots/discover-3.png", cat: "desktop", cap: "Clean dark theme and the “No station selected” starting state." },
+  { src: "screenshots/discover-4.png", cat: "desktop", cap: "Signed in — favorites, history and settings stay with your account." },
+  { src: "screenshots/discover-5.png", cat: "desktop", cap: "Personal background image with adjustable dimming behind the player." },
+  { src: "screenshots/discover-6.png", cat: "desktop", cap: "Now-playing cover art and stream metadata in the player panel." },
+  { src: "screenshots/discover-mobile.png", cat: "mobile", cap: "Mobile layout — bottom navigation and a compact player bar." },
+  { src: "screenshots/favorites.png", cat: "desktop", cap: "Favorites — drag & drop order, star toggles and the now-playing chip." },
+  { src: "screenshots/favorites-manager.png", cat: "desktop", cap: "Favorites manager — organize, edit and export your list." },
+  { src: "screenshots/favorites-mobile.png", cat: "mobile", cap: "Favorites on the phone, same order as on desktop." },
+  { src: "screenshots/player-history.png", cat: "desktop", cap: "Player history — which song played on which station, with search." },
+  { src: "screenshots/station-history.png", cat: "desktop", cap: "Station history — most played stations with play counts." },
+  { src: "screenshots/recordings.png", cat: "desktop", cap: "Recordings — server-side MP3 captures of any live stream." },
+  { src: "screenshots/recordings-mobile.png", cat: "mobile", cap: "Recordings view on mobile." },
+  { src: "screenshots/settings.png", cat: "desktop", cap: "Settings — color scheme, accent color, glass effects, background image, sleep timer, backup." },
+  { src: "screenshots/tag-manager.png", cat: "desktop", cap: "Tag manager — create, merge and assign your own station tags." }
+];
+
+let filter = "all";
+let index = 0;
+
+const img = document.getElementById("slide-img");
+const capText = document.getElementById("cap-text");
+const count = document.getElementById("count");
+const thumbs = document.getElementById("thumbs");
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightbox-img");
+
+function visible() {
+  return SLIDES.map((s, i) => ({ ...s, i })).filter(s => filter === "all" || s.cat === filter);
+}
+
+function renderThumbs() {
+  thumbs.innerHTML = "";
+  visible().forEach(s => {
+    const t = document.createElement("img");
+    t.src = s.src;
+    t.alt = s.cap;
+    t.loading = "lazy";
+    if (s.i === index) t.classList.add("active");
+    t.addEventListener("click", () => { index = s.i; show(); });
+    thumbs.appendChild(t);
+  });
+}
+
+function show() {
+  const list = visible();
+  if (!list.length) return;
+  if (index < 0) index = list.length - 1;
+  if (index >= list.length) index = 0;
+  const s = SLIDES[index];
+  img.src = s.src;
+  img.alt = s.cap;
+  capText.textContent = s.cap;
+  count.textContent = (list.findIndex(x => x.i === index) + 1) + " / " + list.length;
+  renderThumbs();
+  const active = thumbs.querySelector(".active");
+  if (active) active.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+}
+
+function step(dir) {
+  const list = visible();
+  const pos = list.findIndex(x => x.i === index);
+  index = list[(pos + dir + list.length) % list.length].i;
+  show();
+}
+
+document.getElementById("prev").addEventListener("click", () => step(-1));
+document.getElementById("next").addEventListener("click", () => step(1));
+
+document.querySelectorAll("#chips .chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll("#chips .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    filter = chip.dataset.filter;
+    index = visible()[0].i;
+    show();
+  });
+});
+
+document.addEventListener("keydown", e => {
+  if (lightbox.classList.contains("open")) {
+    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") closeLightbox();
+    return;
+  }
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
+
+img.addEventListener("click", () => {
+  lightboxImg.src = img.src;
+  lightbox.classList.add("open");
+});
+lightbox.addEventListener("click", closeLightbox);
+function closeLightbox() { lightbox.classList.remove("open"); }
+
+let touchX = null;
+img.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+img.addEventListener("touchend", e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 40) step(dx > 0 ? -1 : 1);
+  touchX = null;
+}, { passive: true });
+
+show();
+</script>
+</body>
+</html>
