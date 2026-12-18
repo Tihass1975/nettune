@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Sidebar",
   "settings.topbar": "Topbar",
   "settings.playerBar": "Player-Läischt",
-  "settings.playerBarSmall": "(mat Glas-Effekt halbtransparent)",
+  "settings.playerBarSmall": "(halbtransparent wéi d'iewescht Läscht)",
   "settings.customScheme": "Eegegt Schema (Pipette)",
   "settings.defaultColors": "Standardfaarwen",
   "settings.accent": "Akzentfaarf",

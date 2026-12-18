@@ -99,7 +99,7 @@ export default {
   "settings.sidebar": "Sānjosla",
   "settings.topbar": "Augšējā josla",
   "settings.playerBar": "Atskaņotāja josla",
-  "settings.playerBarSmall": "(caurspīdīga ar stikla efektu)",
+  "settings.playerBarSmall": "(pusca caurspīdīga kā augšējā josla)",
   "settings.customScheme": "Pašveidota shēma (piliete)",
   "settings.defaultColors": "Noklusējuma krāsas",
   "settings.accent": "Akcenta krāsa",

@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Stranska vrstica",
   "settings.topbar": "Zgornja vrstica",
   "settings.playerBar": "Vrstica predvajalnika",
-  "settings.playerBarSmall": "(s polprepustnim učinkom stekla)",
+  "settings.playerBarSmall": "(polprosojna kot zgornja vrstica)",
   "settings.customScheme": "Lastna shema (piketa)",
   "settings.defaultColors": "Privzete barve",
   "settings.accent": "Poudarna barva",

@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Zijbalk",
   "settings.topbar": "Topbalk",
   "settings.playerBar": "Playersbalk",
-  "settings.playerBarSmall": "(halfdoorzichtig met glas-effect)",
+  "settings.playerBarSmall": "(halfdoorzichtig zoals de bovenbalk)",
   "settings.customScheme": "Eigen schema (pipet)",
   "settings.defaultColors": "Standaardkleuren",
   "settings.accent": "Accentkleur",

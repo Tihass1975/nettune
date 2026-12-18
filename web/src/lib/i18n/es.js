@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Barra lateral",
   "settings.topbar": "Barra superior",
   "settings.playerBar": "Barra del reproductor",
-  "settings.playerBarSmall": "(semitransparente con efecto de cristal)",
+  "settings.playerBarSmall": "(semitransparente como la barra superior)",
   "settings.customScheme": "Esquema personalizado (cuentagotas)",
   "settings.defaultColors": "Colores predeterminados",
   "settings.accent": "Color de acento",

@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Postranní lišta",
   "settings.topbar": "Horní lišta",
   "settings.playerBar": "Lišta přehrávače",
-  "settings.playerBarSmall": "(půprůhledná se skleněným efektem)",
+  "settings.playerBarSmall": "(půprůhledná jako horní lišta)",
   "settings.customScheme": "Vlastní schéma (pipeta)",
   "settings.defaultColors": "Výchozí barvy",
   "settings.accent": "Barva zvýraznění",

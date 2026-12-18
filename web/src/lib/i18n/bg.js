@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Странична лента",
   "settings.topbar": "Горна лента",
   "settings.playerBar": "Лента на плеера",
-  "settings.playerBarSmall": "(полупрозрачна със стъклен ефект)",
+  "settings.playerBarSmall": "(полупрозрачна като горната лента)",
   "settings.customScheme": "Собствена схема (пипетка)",
   "settings.defaultColors": "Цветове по подразбиране",
   "settings.accent": "Акцентен цвят",

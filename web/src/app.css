@@ -727,7 +727,10 @@ button {
   align-items: center;
   gap: 16px;
   padding: 0 20px;
+  /* gleicher Style wie .topbar: eigene Farbe halbtransparent + Unschärfe */
   background: var(--player-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border-top: 1px solid var(--border);
 }
 
@@ -938,8 +941,9 @@ body.bg-set::after {
 }
 
 /* ------------------------------------------------------------------ Glas-Effekte */
-/* Wenn aktiv: Kacheln und Suchleiste werden halbtransparent mit Unschärfe;
-   die Player-Leiste nutzt ihre eigene Farbe (halbtransparent via --player-bg). */
+/* Wenn aktiv: Kacheln und Suchleiste werden halbtransparent mit Unschärfe.
+   Die Player-Leiste ist bewusst NICHT Teil des Glas-Effekts: sie folgt immer
+   dem Stil der Topbar (siehe .player). */
 body.glass-on .station-card,
 body.glass-on .searchbox,
 body.glass-on .rec-tile {
@@ -962,11 +966,7 @@ body.bg-set.glass-on .view-head {
   backdrop-filter: blur(var(--glass-blur));
 }
 
-body.glass-on .player {
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border-top-color: var(--border);
-}
+
 
 /* ------------------------------------------------------------------ Sleep-Timer / Time-Shift / Aufnahme */
 .sleep-chip {

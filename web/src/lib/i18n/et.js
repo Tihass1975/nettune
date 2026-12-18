@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Külgriba",
   "settings.topbar": "Ülariba",
   "settings.playerBar": "Esitlusriba",
-  "settings.playerBarSmall": "(klaastiefektiga pool läbipaistev)",
+  "settings.playerBarSmall": "(poolläbipaistev nagu ülariba)",
   "settings.customScheme": "Kohandatud teema (pipett)",
   "settings.defaultColors": "Vaikevärvid",
   "settings.accent": "Aktsendivärv",

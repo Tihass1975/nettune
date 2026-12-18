@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Bočný panel",
   "settings.topbar": "Horný panel",
   "settings.playerBar": "Panel prehrávača",
-  "settings.playerBarSmall": "(polopriehľadný so skleneným efektom)",
+  "settings.playerBarSmall": "(polopriehľadná ako horná lišta)",
   "settings.customScheme": "Vlastná schéma (pipeta)",
   "settings.defaultColors": "Predvolené farby",
   "settings.accent": "Akcentová farba",

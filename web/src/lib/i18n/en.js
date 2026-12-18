@@ -104,7 +104,7 @@ export default {
   "settings.sidebar": "Sidebar",
   "settings.topbar": "Topbar",
   "settings.playerBar": "Player bar",
-  "settings.playerBarSmall": "(semi-transparent with glass effect)",
+  "settings.playerBarSmall": "(semi-transparent like the top bar)",
   "settings.customScheme": "Custom scheme (eyedropper)",
   "settings.defaultColors": "Default colors",
   "settings.accent": "Accent color",

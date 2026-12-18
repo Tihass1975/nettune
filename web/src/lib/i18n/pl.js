@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Sidebar",
   "settings.topbar": "Topbar",
   "settings.playerBar": "Pasek odtwarzacza",
-  "settings.playerBarSmall": "(półprzezroczysty, z efektem szkła)",
+  "settings.playerBarSmall": "(półprzezroczysta jak górny pasek)",
   "settings.customScheme": "Własny schemat (pipeta)",
   "settings.defaultColors": "Kolory domyślne",
   "settings.accent": "Kolor akcentu",

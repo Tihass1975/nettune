@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Sidebar",
   "settings.topbar": "Topbar",
   "settings.playerBar": "Player-Leiste",
-  "settings.playerBarSmall": "(mit Glas-Effekt halbtransparent)",
+  "settings.playerBarSmall": "(halbtransparent wie die Kopfleiste)",
   "settings.customScheme": "Eigenes Schema (Pipette)",
   "settings.defaultColors": "Standardfarben",
   "settings.accent": "Akzentfarbe",

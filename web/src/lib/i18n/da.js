@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Sidebar",
   "settings.topbar": "Topbar",
   "settings.playerBar": "Playerbjælke",
-  "settings.playerBarSmall": "(halvgennemsigtig med glas-effekt)",
+  "settings.playerBarSmall": "(halvgennemsigtig som topbjælken)",
   "settings.customScheme": "Eget skema (pipette)",
   "settings.defaultColors": "Standardfarver",
   "settings.accent": "Accentfarve",

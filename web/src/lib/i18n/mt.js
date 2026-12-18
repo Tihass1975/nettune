@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Sidebar",
   "settings.topbar": "Topbar",
   "settings.playerBar": "Bar tal-player",
-  "settings.playerBarSmall": "(b'effett tal-ħġieġ semitransparenti)",
+  "settings.playerBarSmall": "(semitransparenti bħall-barra ta' fuq)",
   "settings.customScheme": "Skema personale (pipetta)",
   "settings.defaultColors": "Kuluri tad-default",
   "settings.accent": "Kulur ta' enfasi",

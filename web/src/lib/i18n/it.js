@@ -99,7 +99,7 @@ export default {
   "settings.sidebar": "Barra laterale",
   "settings.topbar": "Barra superiore",
   "settings.playerBar": "Barra del player",
-  "settings.playerBarSmall": "(semi-trasparente con effetto vetro)",
+  "settings.playerBarSmall": "(semitrasparente come la barra superiore)",
   "settings.customScheme": "Schema personalizzato (contagocce)",
   "settings.defaultColors": "Colori predefiniti",
   "settings.accent": "Colore accento",

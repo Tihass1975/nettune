@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Sivupalkki",
   "settings.topbar": "Yläpalkki",
   "settings.playerBar": "Soitinpalkki",
-  "settings.playerBarSmall": "(puoliläpinäkyvä lasitehosteella)",
+  "settings.playerBarSmall": "(puoliläpinäkyvä kuin yläpalkki)",
   "settings.customScheme": "Oma teema (pipetti)",
   "settings.defaultColors": "Oletusvärit",
   "settings.accent": "Korostusväri",

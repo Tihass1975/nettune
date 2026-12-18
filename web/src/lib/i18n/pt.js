@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Barra lateral",
   "settings.topbar": "Barra superior",
   "settings.playerBar": "Barra do player",
-  "settings.playerBarSmall": "(semitransparente, com efeito de vidro)",
+  "settings.playerBarSmall": "(semitransparente como a barra superior)",
   "settings.customScheme": "Esquema personalizado (conta-gotas)",
   "settings.defaultColors": "Cores padrão",
   "settings.accent": "Cor de destaque",

@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Barre latérale",
   "settings.topbar": "Barre supérieure",
   "settings.playerBar": "Barre du lecteur",
-  "settings.playerBarSmall": "(semi-transparente avec effet verre)",
+  "settings.playerBarSmall": "(semi-transparente comme la barre du haut)",
   "settings.customScheme": "Schéma personnalisé (pipette)",
   "settings.defaultColors": "Couleurs par défaut",
   "settings.accent": "Couleur d'accent",

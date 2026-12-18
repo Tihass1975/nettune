@@ -117,10 +117,11 @@ export function applyThemeQuiet() {
   root.style.setProperty("--bg", theme.bgColor);
   root.style.setProperty("--sidebar-bg", theme.sidebarColor);
   root.style.setProperty("--topbar-color", theme.topbarColor);
-  // Player-Leiste: mit Glas-Effekt halbtransparent in eigener Farbe
+  // Player-Leiste: immer derselbe Style wie die Topbar (eigene Farbe mit
+  // 88 % Deckkraft + Unschärfe), unabhängig vom Glas-Effekt.
   root.style.setProperty(
     "--player-bg",
-    theme.glass ? hexToRgba(theme.playerColor, theme.glassOpacity) : theme.playerColor
+    `color-mix(in srgb, ${theme.playerColor} 88%, transparent)`
   );
   root.style.setProperty("--accent", theme.accent);
   root.style.setProperty("--accent-soft", hexToRgba(theme.accent, 0.14));

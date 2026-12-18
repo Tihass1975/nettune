@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Barra Taoibh",
   "settings.topbar": "Barra Bharr",
   "settings.playerBar": "Barra Seantóra",
-  "settings.playerBarSmall": "(le héifeacht ghloine, leaththrédhearcach)",
+  "settings.playerBarSmall": "(leaththrédhearcach mar an mbearr uachtarach)",
   "settings.customScheme": "Scéama saincheaptha (píobhá)",
   "settings.defaultColors": "Dathanna Réamhshocraithe",
   "settings.accent": "Dath Aisceann",

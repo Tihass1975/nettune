@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Πλαϊνή μπάρα",
   "settings.topbar": "Επάνω μπάρα",
   "settings.playerBar": "Γραμμή αναπαραγωγής",
-  "settings.playerBarSmall": "(ημιδιαφανής με εφέ γυαλιού)",
+  "settings.playerBarSmall": "(ημιδιαφανής όπως η πάνω γραμμή)",
   "settings.customScheme": "Προσαρμοσμένο σχήμα (σταγονόμετρο)",
   "settings.defaultColors": "Προεπιλεγμένα χρώματα",
   "settings.accent": "Χρώμα τονισμού",

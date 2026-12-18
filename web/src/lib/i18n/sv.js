@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Sidofält",
   "settings.topbar": "Toppfält",
   "settings.playerBar": "Spelarfält",
-  "settings.playerBarSmall": "(med glaseffekt, halvtransparent)",
+  "settings.playerBarSmall": "(halvtransparent som huvudfältet)",
   "settings.customScheme": "Eget schema (pipett)",
   "settings.defaultColors": "Standardfärger",
   "settings.accent": "Accentfärg",

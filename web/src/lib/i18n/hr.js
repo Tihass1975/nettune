@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Sidebar",
   "settings.topbar": "Gornja traka",
   "settings.playerBar": "Traka playera",
-  "settings.playerBarSmall": "(poluprovidna sa staklenim efektom)",
+  "settings.playerBarSmall": "(polumprozirna kao gornja traka)",
   "settings.customScheme": "Vlastita shema (pipeta)",
   "settings.defaultColors": "Zadane boje",
   "settings.accent": "Boja naglaska",

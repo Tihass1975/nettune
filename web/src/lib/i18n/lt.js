@@ -99,7 +99,7 @@ export default {
   "settings.sidebar": "Šoninė juosta",
   "settings.topbar": "Viršutinė juosta",
   "settings.playerBar": "Grotuvo juosta",
-  "settings.playerBarSmall": "(puspermatoma su stiklo efektu)",
+  "settings.playerBarSmall": "(puspermatoma kaip viršutinė juosta)",
   "settings.customScheme": "Sava schema (pipetė)",
   "settings.defaultColors": "Numatytosios spalvos",
   "settings.accent": "Akcento spalva",

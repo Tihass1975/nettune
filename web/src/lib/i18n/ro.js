@@ -110,7 +110,7 @@ export default {
   "settings.sidebar": "Bară laterală",
   "settings.topbar": "Bară de sus",
   "settings.playerBar": "Bara playerului",
-  "settings.playerBarSmall": "(semitransparentă, cu efect de sticlă)",
+  "settings.playerBarSmall": "(semitransparentă ca bara de sus)",
   "settings.customScheme": "Schemă personalizată (pipetă)",
   "settings.defaultColors": "Culori implicite",
   "settings.accent": "Culoare de accent",
