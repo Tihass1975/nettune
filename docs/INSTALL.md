@@ -128,6 +128,41 @@ Add them under `environment:` in the compose file, or with `-e NAME=value` for `
 | `MAX_PICONS` | `5000` | Cached station logos. |
 | `HTTPS_CERT` / `HTTPS_KEY` | `/certs/…` | Serve NetTune over HTTPS (needed for PWA install on Android). |
 
+## Where is my data? & backup
+
+With the setup above, everything NetTune stores — the SQLite database (users,
+favorites, history, settings, station cache), the logo cache and your recordings —
+lives under `/data` inside the container, i.e. in the Docker volume `nettune-data`.
+That makes updates safe, but the files are not directly visible on your computer.
+
+**Backup** — copy the whole volume into a single archive:
+
+```bash
+# Linux / macOS
+docker run --rm -v nettune-data:/data -v "$(pwd)":/backup alpine \
+  tar czf /backup/nettune-backup.tar.gz -C /data .
+```
+
+```powershell
+# Windows (PowerShell)
+docker run --rm -v nettune-data:/data -v "${PWD}":/backup alpine `
+  tar czf /backup/nettune-backup.tar.gz -C /data .
+```
+
+**Advanced option — host folders instead of a volume.** If you prefer to see and
+back up the files directly, replace the volume line in `docker-compose.yml` with a
+bind mount, e.g.:
+
+```yaml
+volumes:
+  - ~/nettune/data:/data   # database, logo cache and recordings end up here
+```
+
+The container runs as UID 1000, so the folder must be writable for it:
+`mkdir -p ~/nettune/data && sudo chown -R 1000:1000 ~/nettune`. Recordings go to
+`~/nettune/data/recordings` by default; the folder can also be changed later in
+the NetTune settings.
+
 ## Update & uninstall
 
 - **Update (Compose):** `docker compose pull && docker compose up -d` — data stays in the volume.

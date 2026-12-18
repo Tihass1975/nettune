@@ -199,6 +199,30 @@ docker compose up -d</code></pre>
       <tr><td><code>HTTPS_CERT</code> / <code>HTTPS_KEY</code></td><td><code>/certs/…</code></td><td>Mount certificates to serve NetTune over HTTPS (needed for PWA install on Android).</td></tr>
     </table>
 
+    <h2 style="font-size:22px;margin-top:40px">Where is my data? &amp; backup</h2>
+    <p class="section-sub">With the setup above, everything NetTune stores — the SQLite
+    database (users, favorites, history, settings, station cache), the logo cache and
+    your recordings — lives under <code>/data</code> inside the container, i.e. in the
+    Docker volume <code>nettune-data</code>. That makes updates safe, but the files are
+    not directly visible on your computer.</p>
+    <p class="section-sub"><b>Backup</b> — copy the whole volume into a single archive:</p>
+    <pre><code># Linux / macOS
+docker run --rm -v nettune-data:/data -v "$(pwd)":/backup alpine \
+  tar czf /backup/nettune-backup.tar.gz -C /data .
+
+# Windows (PowerShell)
+docker run --rm -v nettune-data:/data -v "${PWD}":/backup alpine `
+  tar czf /backup/nettune-backup.tar.gz -C /data .</code></pre>
+    <p class="section-sub"><b>Advanced option — host folders instead of a volume.</b>
+    If you prefer to see and back up the files directly, replace the volume line in
+    <code>docker-compose.yml</code> with a bind mount, e.g.:</p>
+    <pre><code>volumes:
+  - ~/nettune/data:/data   # database, logo cache and recordings end up here</code></pre>
+    <p class="section-sub">The container runs as UID 1000, so the folder must be
+    writable for it: <code>mkdir -p ~/nettune/data &amp;&amp; sudo chown -R 1000:1000 ~/nettune</code>.
+    Recordings go to <code>~/nettune/data/recordings</code> by default; the folder can
+    also be changed later in the NetTune settings.</p>
+
     <h2 style="font-size:22px;margin-top:40px">Update &amp; uninstall</h2>
     <p class="section-sub"><b>Update (Compose):</b> <code>docker compose pull &amp;&amp; docker compose up -d</code> —
     your data stays in the volume. <b>Update (CLI):</b> <code>docker pull</code> the image,
