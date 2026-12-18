@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import Icons from "./Icons.svelte";
   import { api } from "../lib/api.js";
-  import { theme, ACCENT_PRESETS, BG_PRESETS, CHIP_PRESETS, applyTheme, setBgImageUrl } from "../lib/theme.svelte.js";
+  import { theme, bg, ACCENT_PRESETS, BG_PRESETS, CHIP_PRESETS, applyTheme, setBgImageUrl } from "../lib/theme.svelte.js";
   import { sleep, startSleep, cancelSleep, sleepLabel } from "../lib/sleep.svelte.js";
   import { ts, stopBuffer } from "../lib/timeshift.svelte.js";
 
@@ -14,7 +14,7 @@
 
   let uploading = $state(false);
   let bgError = $state(null);
-  let bgKey = $state(Date.now()); // Cache-Buster für die Hintergrundbild-URL
+
 
   // Benutzerverwaltung (Sektion nur für Admins sichtbar)
   let users = $state(null);            // null = wird noch geladen
@@ -163,8 +163,7 @@
   }
 
   onMount(() => {
-    // Falls beim Öffnen schon ein Bild aktiv ist, Vorschau anzeigen
-    if (theme.bgActive) bgKey = Date.now();
+    // Vorschau nutzt bg.version (cache-fähige URL aus loadTheme/Upload)
     loadRecDir();
     loadUsers();
     QRCode.toDataURL(lanUrl, { margin: 1, width: 240, color: { dark: "#101418", light: "#ffffff" } })
@@ -298,10 +297,10 @@
     if (file.size > 8 * 1024 * 1024) { bgError = t("settings.bgTooLarge"); return; }
     uploading = true;
     try {
-      await api.uploadBackground(file);
+      const r = await api.uploadBackground(file);
       theme.bgActive = true;
-      bgKey = Date.now();
-      setBgImageUrl(`/api/settings/background?t=${bgKey}`);
+      bg.version = r?.v ?? 0; // neue Version => neue URL => Browser lädt genau einmal
+      setBgImageUrl(`/api/settings/background?v=${bg.version}`);
       applyTheme();
       
     } catch (err) {
@@ -529,7 +528,7 @@
         <h3>{t("settings.bgImage")}</h3>
 
         {#if theme.bgActive}
-          <div class="bg-preview" style="--u:url('/api/settings/background?t={bgKey}')">
+          <div class="bg-preview" style="--u:url('/api/settings/background?v={bg.version}')">
             <span class="bg-hint">{t("settings.bgActive")}</span>
           </div>
         {/if}

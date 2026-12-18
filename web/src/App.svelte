@@ -14,7 +14,7 @@
   import Icons from "./components/Icons.svelte";
   import { api, flag } from "./lib/api.js";
   import { player, playStation, loadSettings, stop, playStreamUrl, audioEl } from "./lib/player.svelte.js";
-  import { theme, loadTheme, applyStoredTheme, setBgImageUrl } from "./lib/theme.svelte.js";
+  import { theme, loadTheme, applyStoredTheme } from "./lib/theme.svelte.js";
   import { loadTagLists, resetTagLists, activeListTags, activeListName } from "./lib/taglists.svelte.js";
   import { favCats, loadFavCats, resetFavCats, pruneFav, pruneFavs, setCatOrder } from "./lib/favcats.svelte.js";
   import { loadSleep, cancelSleep } from "./lib/sleep.svelte.js";
@@ -442,9 +442,7 @@
     loadFavoritesSet();
     refreshRecordings();
     loadStations();
-    loadTheme().then(() => {
-      if (theme.bgActive) setBgImageUrl(`/api/settings/background?t=${Date.now()}`);
-    });
+    loadTheme(); // setzt das Hintergrundbild inkl. cache-fähiger URL
     clearInterval(statusTimer);
     statusTimer = setInterval(loadStatus, 120_000); // Status alle 2 Minuten prüfen
   }

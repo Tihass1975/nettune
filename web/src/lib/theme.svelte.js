@@ -66,6 +66,11 @@ export const theme = $state({
   bgBlur: 0,             // Unschärfe des Hintergrundbilds (px)
 });
 
+// Versions-Token des Hintergrundbilds (Server liefert es per HEAD-Check und
+// beim Upload). Wird als ?v=… an die Bild-URL gehängt: der Browser darf das
+// Bild dann dauerhaft cachen und lädt es nur neu, wenn sich das Bild ändert.
+export const bg = $state({ version: 0 });
+
 let saveTimer = null;
 function scheduleSave() {
   clearTimeout(saveTimer);
@@ -103,10 +108,17 @@ export async function loadTheme() {
       }
     }
     persistTheme(); // Gerät merkt sich das Schema des gerade aktiven Nutzers
-    // Hintergrundbild-Status vom Server abgleichen
-    const bg = await fetch("/api/settings/background", { method: "HEAD" });
-    if (bg.ok && !theme.bgActive && settings.bg_active === "1") theme.bgActive = true;
-    if (!bg.ok) theme.bgActive = false;
+    // Hintergrundbild-Status + Versions-Token vom Server abgleichen
+    const res = await fetch("/api/settings/background", { method: "HEAD" });
+    if (res.ok) {
+      bg.version = Number(res.headers.get("etag")?.replace(/"/g, "")) || 0;
+      if (!theme.bgActive && settings.bg_active === "1") theme.bgActive = true;
+      // versionierte URL => Browser-Cache greift, Bild wird nicht bei jedem Laden neu geladen
+      if (theme.bgActive) setBgImageUrl(`/api/settings/background?v=${bg.version}`);
+    } else {
+      theme.bgActive = false;
+      bg.version = 0;
+    }
   } catch { /* Standardbehalte */ }
   applyThemeQuiet();
 }

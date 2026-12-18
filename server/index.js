@@ -779,10 +779,20 @@ function userBgFile(userId) {
   return null;
 }
 
+// Versions-Token für den Browser-Cache: die Bild-URL trägt ?v=<mtime>,
+// dadurch darf der Browser das Bild dauerhaft cachen (immutable). Jeder
+// neue Upload ändert die Version => neue URL => erst jetzt wird neu geladen.
+function bgVersion(userId) {
+  const p = userBgFile(userId);
+  if (!p) return null;
+  try { return Math.round(fs.statSync(p).mtimeMs); } catch { return null; }
+}
+
 app.get("/api/settings/background", requireAuth, (req, res) => {
   const file = userBgFile(req.user.id);
   if (!file) return res.status(404).json({ error: "Kein Hintergrundbild hochgeladen." });
-  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("ETag", `"${bgVersion(req.user.id)}"`);
+  res.setHeader("Cache-Control", "private, max-age=31536000, immutable");
   res.sendFile(file);
 });
 
@@ -807,7 +817,7 @@ app.post(
       }
       fs.writeFileSync(path.join(BG_DIR, `bg-${req.user.id}.${ext}`), buf);
       setUserSetting(req.user.id, "bg_active", "1");
-      res.status(201).json({ ok: true });
+      res.status(201).json({ ok: true, v: bgVersion(req.user.id) });
     } catch {
       res.status(500).json({ error: "Bild konnte nicht gespeichert werden." });
     }
