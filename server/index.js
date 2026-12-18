@@ -12,7 +12,7 @@ import {
   hashPassword, verifyPassword, validateCredentials,
   createSession, destroySession, requireAuth, requireAdmin, getSessionUser, rateLimitLogin,
 } from "./auth.js";
-import { searchStations, getCountries, getTags, refreshStation, ping } from "./api.js";
+import { searchStations, getCountries, getTags, refreshStation, ping, warnThrottled } from "./api.js";
 import { getPicon, piconStats } from "./picons.js";
 import { getNowPlaying } from "./nowplaying.js";
 import { getCover, coverStats } from "./covers.js";
@@ -36,10 +36,9 @@ function stationToJson(row) {
 // ---------------------------------------------------------------- status
 
 app.get("/api/status", async (_req, res) => {
-  // Doppel-Check gegen radio-browser: ein einmaliger Ausreißer (Rate-Limit, Timeout)
-  // soll die UI nicht 2 Minuten lang (bis zum nächsten Poll) in den Cache-Modus
-  // schicken – erst melden wir offline, wenn beide Pings fehlschlagen.
-  const online = (await ping()) || (await ping());
+  // Ein ping() probt bereits alle radio-browser-Knoten durch (siehe api.js);
+  // erst wenn keiner antwortet, melden wir die API als offline.
+  const online = await ping();
   res.json({
     ok: true,
     version: "0.1.0",
@@ -193,7 +192,7 @@ app.get("/api/search", async (req, res) => {
     } catch (err) {
       // Vorübergehender Ausreißer (Rate-Limit/Timeout): ein Retry nach kurzer
       // Pause, bevor die UI in den Cache-Modus geschickt wird.
-      console.warn(`[nettune] Live-Suche fehlgeschlagen (${err.message || err}), Retry…`);
+      warnThrottled(`[nettune] Live-Suche fehlgeschlagen (${err.message || err}), Retry…`);
       await new Promise((r) => setTimeout(r, 700));
       stations = await searchStations({ q, countrycode, tag, language, codec, minbitrate, order, reverse, offset, limit });
     }
@@ -219,7 +218,7 @@ app.get("/api/search", async (req, res) => {
     res.json({ source: "live", total: cacheSearchTotal(filters), stations });
   } catch (err) {
     // Fallback: lokaler Cache (SQLite) – UI bleibt bei API-Ausfall nutzbar
-    console.warn(`[nettune] radio-browser nicht erreichbar, Cache ausgeliefert (${String(err.message || err)})`);
+    warnThrottled(`[nettune] radio-browser nicht erreichbar, Cache ausgeliefert (${String(err.message || err)})`);
     const { where, args } = cacheSearchWhere(filters);
     const col = ORDER_COLS[order] || "clickcount";
     const dir = reverse === "true" ? "ASC" : "DESC";

@@ -21,7 +21,8 @@ services:
       # HTTPS optional: Zertifikate aus certs/make-certs.sh; ohne Dateien läuft HTTP
       - ./certs:/certs:ro
     environment:
-      # Basis-URL der radio-browser.info API (all. = DNS-Round-Robin über Mirrors)
+      # Bevorzugter Knoten der radio-browser.info API; weitere Mirrors (de1,
+      # de2, fi1) dienen automatisch als Fallback, falls dieser ausfällt.
       - RADIO_BROWSER_API=https://all.api.radio-browser.info
       # User-Agent verlangt von radio-browser.info – bitte anpassen, wenn gewünscht
       - USER_AGENT=nettune-docker/0.1.0 (self-hosted LAN radio player)
