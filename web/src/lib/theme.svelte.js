@@ -128,6 +128,9 @@ export function applyThemeQuiet() {
   const root = document.documentElement;
   root.style.setProperty("--bg", theme.bgColor);
   root.style.setProperty("--sidebar-bg", theme.sidebarColor);
+  // Weiche Flächen (Dialogfenster, Chips, Hover-Zustände) folgen dem Schema
+  // wie die Sidebar – so passen Fenster zu jedem gewählten Farbschema.
+  root.style.setProperty("--bg-soft", theme.sidebarColor);
   root.style.setProperty("--topbar-color", theme.topbarColor);
   // Player-Leiste: immer derselbe Style wie die Topbar (eigene Farbe mit
   // 88 % Deckkraft + Unschärfe), unabhängig vom Glas-Effekt.
