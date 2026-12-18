@@ -50,7 +50,7 @@ docker run -d \
 
 ## 2 · Windows
 
-**Install Docker Desktop** (<https://docs.docker.com/desktop/install/windows/>);
+**Install Docker Desktop** (<https://docs.docker.com/desktop/setup/install/windows-install/>);
 accept the WSL 2 prompt during setup. Check in PowerShell:
 `docker --version` and `docker compose version`.
 
