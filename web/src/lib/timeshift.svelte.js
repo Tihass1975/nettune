@@ -21,6 +21,7 @@ let chunks = [];        // { ts, data: Uint8Array, idb?: true }
 let abort = null;
 let dbPromise = null;
 let blobUrl = null;
+let swept = false;      // globalen Alt-Cleanup pro Session schon gelaufen?
 
 export async function loadTimeshift() {
   try {
@@ -37,25 +38,35 @@ export async function loadTimeshift() {
 function openDb() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
-    const rq = indexedDB.open("webradio-timeshift", 1);
+    // v2: zusammengesetzter Index ["station","ts"], damit Restore und Löschung
+    // nur noch Chunks ab dem Zeit-Cutoff anfassen. Das alte Schema (v1) hatte
+    // nur einen Einzel-Index auf "station" und musste beim Restore JEDE je
+    // gespeicherte Zeile nachladen – bei großen Altbeständen (täglich genutzte
+    // Instanz!) frass das den Speicher und ließ den Renderer abstürzen.
+    const rq = indexedDB.open("webradio-timeshift", 2);
     rq.onupgradeneeded = () => {
       const db = rq.result;
-      if (!db.objectStoreNames.contains("chunks")) {
-        const store = db.createObjectStore("chunks", { keyPath: "id", autoIncrement: true });
-        store.createIndex("station", "station");
-      }
+      const store = db.objectStoreNames.contains("chunks")
+        ? rq.transaction.objectStore("chunks")
+        : db.createObjectStore("chunks", { keyPath: "id", autoIncrement: true });
+      if (store.indexNames.contains("station")) store.deleteIndex("station");
+      if (!store.indexNames.contains("station-ts")) store.createIndex("station-ts", ["station", "ts"]);
     };
     rq.onsuccess = () => resolve(rq.result);
     rq.onerror = () => reject(rq.error);
+    // Ein altes Tab mit offener v1-Verbindung kann das Upgrade blockieren:
+    // dann nicht endlos hängen, sondern ohne Puffer weiterlaufen.
+    rq.onblocked = () => reject(new Error("timeshift-db-blocked"));
   });
   return dbPromise;
 }
 
-function idbAll(db, station) {
+/** Chunks eines Senders NUR ab cutoff laden (Index liefert sie schon sortiert). */
+function idbFresh(db, station, cutoff) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction("chunks", "readonly");
-    const idx = tx.objectStore("chunks").index("station");
-    const rq = idx.getAll(station);
+    const idx = tx.objectStore("chunks").index("station-ts");
+    const rq = idx.getAll(IDBKeyRange.bound([station, cutoff], [station, Number.MAX_SAFE_INTEGER]));
     rq.onsuccess = () => resolve(rq.result || []);
     rq.onerror = () => reject(rq.error);
   });
@@ -77,14 +88,47 @@ function idbPut(db, rows) {
 
 function idbDeleteOld(db, station, cutoff) {
   return new Promise((resolve) => {
-    const tx = db.transaction("chunks", "readwrite");
-    const idx = tx.objectStore("chunks").index("station");
-    const rq = idx.getAll(station);
-    rq.onsuccess = () => {
-      for (const r of rq.result || []) if (r.ts < cutoff) tx.objectStore("chunks").delete(r.id);
-    };
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => resolve();
+    try {
+      const tx = db.transaction("chunks", "readwrite");
+      const idx = tx.objectStore("chunks").index("station-ts");
+      // Nur die alten Schlüssel abfragen – die Zeilen selbst bleiben im Speicher raus.
+      const rq = idx.getAllKeys(IDBKeyRange.bound([station, 0], [station, cutoff], false, true));
+      rq.onsuccess = () => {
+        const store = tx.objectStore("chunks");
+        for (const id of rq.result || []) store.delete(id);
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+      tx.onabort = () => resolve();
+    } catch { resolve(); }
+  });
+}
+
+/** Einmalig pro Session: Chunks ALLER Sender aus dem Fenster räumen.
+ *  Der per-Flush-Cleanup deckt nur den gerade laufenden Sender ab; Chunks
+ *  verlassener Sender wären sonst für immer drin (unbegrenztes Wachstum).
+ *  Läuft über einen Schlüssel-Cursor, lädt also keine Audio-Daten in den RAM. */
+function sweepOldChunks(db, cutoff) {
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction("chunks", "readwrite");
+      const idx = tx.objectStore("chunks").index("station-ts");
+      const dead = [];
+      const rq = idx.openKeyCursor();
+      rq.onsuccess = () => {
+        const c = rq.result;
+        if (!c) {
+          const store = tx.objectStore("chunks");
+          for (const id of dead) store.delete(id);
+          return;
+        }
+        if (c.key[1] < cutoff) dead.push(c.primaryKey);
+        c.continue();
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+      tx.onabort = () => resolve();
+    } catch { resolve(); }
   });
 }
 
@@ -94,11 +138,8 @@ async function restoreFromIdb(station) {
   updateMeta();
   try {
     const db = await openDb();
-    const rows = await idbAll(db, station);
     const cutoff = Date.now() - ts.minutes * 60000;
-    const fresh = rows.filter((r) => r.ts >= cutoff).sort((a, b) => a.ts - b.ts);
-    if (rows.length !== fresh.length) await idbDeleteOld(db, station, cutoff);
-    chunks = fresh;
+    chunks = await idbFresh(db, station, cutoff);
     updateMeta();
   } catch { /* kein IndexedDB – Puffer bleibt leer */ }
 }
@@ -123,6 +164,15 @@ export async function startBuffer(station) {
   ts.stationUuid = station.stationuuid;
   ts.mime = "audio/mpeg";
   await restoreFromIdb(station.stationuuid);
+
+  // Einmal pro Session den gesamten Alt-Bestand (alle Sender) aus dem Fenster
+  // räumen – im Hintergrund, damit der Senderstart nicht wartet.
+  if (!swept) {
+    swept = true;
+    openDb()
+      .then((db) => sweepOldChunks(db, Date.now() - ts.minutes * 60000))
+      .catch(() => {});
+  }
 
   ts.buffering = true;
   abort = new AbortController();
